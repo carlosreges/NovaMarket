@@ -82,3 +82,13 @@ CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_carts_user ON carts(user_id);
 CREATE INDEX IF NOT EXISTS idx_cart_items_cart ON cart_items(cart_id);
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
+
+-- Identificadores comerciales y precios del catálogo
+ALTER TABLE products
+ADD COLUMN IF NOT EXISTS code VARCHAR(30);
+
+ALTER TABLE products
+ADD COLUMN IF NOT EXISTS regular_price DECIMAL(10, 2);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_products_code
+ON products(code);
