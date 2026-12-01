@@ -92,3 +92,12 @@ ADD COLUMN IF NOT EXISTS regular_price DECIMAL(10, 2);
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_products_code
 ON products(code);
+
+-- Garantizar un único carrito activo por usuario
+CREATE UNIQUE INDEX IF NOT EXISTS idx_carts_active_user
+ON carts (user_id)
+WHERE status = 'active';
+
+-- Evitar productos duplicados dentro de un carrito
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cart_items_unique_product
+ON cart_items (cart_id, product_id);

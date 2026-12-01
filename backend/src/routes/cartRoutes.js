@@ -1,56 +1,111 @@
 const express = require('express');
 const router = express.Router();
-const { body, param } = require('express-validator');
+
+const {
+    body,
+    param,
+    validationResult
+} = require('express-validator');
+
 const cartController = require('../controllers/cartController');
-const { authenticateToken } = require('../middleware/authMiddleware');
 
-/**
- * GET /api/cart/items
- * Ver ítems del carrito activo del usuario (requiere auth)
- */
-router.get('/items', authenticateToken, cartController.getItems);
+const {
+    authenticateToken
+} = require('../middleware/authMiddleware');
 
-/**
- * POST /api/cart/items
- * Agregar producto al carrito activo (requiere auth)
- */
+// Validar enteros positivos.
+function enteroPositivo(value) {
+    const formatoValido =
+        typeof value === 'number' ||
+        (
+            typeof value === 'string' &&
+            /^\d+$/.test(value)
+        );
+
+    const numero = Number(value);
+
+    return (
+        formatoValido &&
+        Number.isInteger(numero) &&
+        numero >= 1 &&
+        numero <= 2147483647
+    );
+}
+
+// Procesar errores de validación.
+function validarSolicitud(req, res, next) {
+    const errores = validationResult(req);
+
+    if (!errores.isEmpty()) {
+        return res.status(400).json({
+            success: false,
+            message: 'Revisá los datos ingresados.',
+            errors: errores.array().map(error => ({
+                field: error.path,
+                message: error.msg
+            }))
+        });
+    }
+
+    next();
+}
+
+// Consultar carrito.
+router.get(
+    '/items',
+    authenticateToken,
+    cartController.getItems
+);
+
+// Agregar producto.
 router.post(
-  '/items',
-  authenticateToken,
-  [
-    body('productId').isInt().withMessage('ID de producto inválido'),
-    body('quantity').optional().isInt({ min: 1 }).withMessage('Cantidad inválida')
-  ],
-  cartController.addItem
+    '/items',
+    authenticateToken, [
+        body('productId')
+        .custom(enteroPositivo)
+        .withMessage('ID de producto inválido.'),
+
+        body('quantity')
+        .optional()
+        .custom(enteroPositivo)
+        .withMessage('La cantidad debe ser un entero mayor a cero.')
+    ],
+    validarSolicitud,
+    cartController.addItem
 );
 
-/**
- * PUT /api/cart/items/:id
- * Modificar cantidad de un ítem (id = product_id, requiere auth)
- */
+// Actualizar cantidad.
 router.put(
-  '/items/:id',
-  authenticateToken,
-  param('id').isInt().withMessage('ID de producto inválido'),
-  body('quantity').isInt({ min: 1 }).withMessage('Cantidad inválida'),
-  cartController.updateItem
+    '/items/:id',
+    authenticateToken, [
+        param('id')
+        .custom(enteroPositivo)
+        .withMessage('ID de producto inválido.'),
+
+        body('quantity')
+        .custom(enteroPositivo)
+        .withMessage('La cantidad debe ser un entero mayor a cero.')
+    ],
+    validarSolicitud,
+    cartController.updateItem
 );
 
-/**
- * DELETE /api/cart/items/:id
- * Quitar un ítem del carrito (id = product_id, requiere auth)
- */
+// Eliminar producto.
 router.delete(
-  '/items/:id',
-  authenticateToken,
-  param('id').isInt().withMessage('ID de producto inválido'),
-  cartController.removeItem
+    '/items/:id',
+    authenticateToken,
+    param('id')
+    .custom(enteroPositivo)
+    .withMessage('ID de producto inválido.'),
+    validarSolicitud,
+    cartController.removeItem
 );
 
-/**
- * DELETE /api/cart
- * Marcar carrito como abandonado (requiere auth)
- */
-router.delete('/', authenticateToken, cartController.clear);
+// Abandonar carrito.
+router.delete(
+    '/',
+    authenticateToken,
+    cartController.clear
+);
 
 module.exports = router;
