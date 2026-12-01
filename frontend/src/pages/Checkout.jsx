@@ -1,11 +1,13 @@
 
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/useCart";
 import { registrarEvento } from "../services/trackingService";
+import { crearPedidoDemo } from "../services/pedidosDemoService";
 
 function Checkout() {
-  const { carrito, total } = useCart();
+  const { carrito, total, vaciarCarrito } = useCart();
+  const navigate = useNavigate();
 
   const [cliente, setCliente] = useState({
     name: "",
@@ -18,9 +20,9 @@ function Checkout() {
   const [datosValidados, setDatosValidados] = useState(false);
 
   const eventoRegistrado = useRef(false);
+  const pedidoEnProceso = useRef(false);
 
-  // Tracking: registrar el inicio del Checkout una sola vez
-  // por montaje del componente.
+  // Tracking de inicio del checkout.
   useEffect(() => {
     if (eventoRegistrado.current || carrito.length === 0) {
       return;
@@ -32,7 +34,7 @@ function Checkout() {
       value: Number(total),
       currency: "ARS",
       items: carrito.map((producto) => ({
-        item_id: producto.codigo ?? String(producto.id),
+        item_id: producto.codigo || String(producto.id),
         item_name: producto.nombre,
         price: Number(producto.precio),
         quantity: Number(producto.cantidad),
@@ -99,20 +101,16 @@ function Checkout() {
     }
 
     setErrores(nuevosErrores);
+
     return Object.keys(nuevosErrores).length === 0;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    setErrorGeneral("");
-    setDatosValidados(false);
-
+  const validarCarrito = () => {
     if (carrito.length === 0) {
       setErrorGeneral(
         "No podés continuar con el carrito vacío."
       );
-      return;
+      return false;
     }
 
     const stockInsuficiente = carrito.some((producto) => {
@@ -132,14 +130,58 @@ function Checkout() {
       setErrorGeneral(
         "Uno o más productos no tienen stock suficiente."
       );
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    setErrorGeneral("");
+    setDatosValidados(false);
+
+    if (!validarCarrito()) return;
+    if (!validarFormulario()) return;
+
+    setDatosValidados(true);
+  };
+
+  const confirmarPedido = () => {
+    if (!datosValidados || pedidoEnProceso.current) {
       return;
     }
 
+    setErrorGeneral("");
+
+    if (!validarCarrito()) return;
     if (!validarFormulario()) return;
 
-    // Simulación: NO se envía el pedido al Backend.
-    // NO se registra el evento purchase.
-    setDatosValidados(true);
+    pedidoEnProceso.current = true;
+
+    let pedido;
+
+    try {
+      // Pedido local de demostración.
+      // No se envían datos al Backend.
+      // No se registra una compra real.
+      pedido = crearPedidoDemo({ carrito });
+    } catch (error) {
+      setErrorGeneral(
+        error.message || "No se pudo confirmar el pedido."
+      );
+
+      pedidoEnProceso.current = false;
+      return;
+    }
+
+    vaciarCarrito();
+
+    navigate("/confirmacion", {
+      state: { pedido },
+      replace: true,
+    });
   };
 
   return (
@@ -154,13 +196,14 @@ function Checkout() {
       {carrito.length === 0 ? (
         <div>
           <p>Tu carrito está vacío.</p>
+
           <Link to="/productos">
             Volver al catálogo
           </Link>
         </div>
       ) : (
         <>
-          <h3>Resumen del pedido</h3>
+          <h3>Paso 1 — Resumen del pedido</h3>
 
           {carrito.map((producto) => (
             <article key={producto.id}>
@@ -188,7 +231,11 @@ function Checkout() {
             realizar pedidos reales.
           </p>
 
-          <h3>Datos del cliente</h3>
+          <h3>Paso 2 — Datos del cliente</h3>
+
+          <p>
+            Utilizá datos ficticios para esta demostración.
+          </p>
 
           <form onSubmit={handleSubmit} noValidate>
             <div>
@@ -297,11 +344,29 @@ function Checkout() {
           )}
 
           {datosValidados && (
-            <p role="status">
-              ✅ Datos validados correctamente.
-              El pedido todavía no fue enviado
-              al Backend.
-            </p>
+            <div className="checkout-confirmacion">
+              <h3>Paso 3 — Confirmar pedido</h3>
+
+              <p role="status">
+                Datos validados correctamente.
+                Ya podés confirmar tu pedido simulado.
+              </p>
+
+              <p>
+                Total: {formatoPrecio(total)}
+              </p>
+
+              <button
+                type="button"
+                onClick={confirmarPedido}
+              >
+                Confirmar pedido simulado
+              </button>
+
+              <p>
+                No se realizará ningún cobro real.
+              </p>
+            </div>
           )}
 
           <Link to="/carrito">
