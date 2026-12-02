@@ -4,21 +4,30 @@ const { body, param } = require('express-validator');
 const productController = require('../controllers/productController');
 const orderController = require('../controllers/orderController');
 const { authenticateToken, requireAdmin } = require('../middleware/authMiddleware');
+/**
+ * GET /api/admin/products
+ * Listar productos activos e inactivos (solo admin)
+ */
+router.get(
+    '/products',
+    authenticateToken,
+    requireAdmin,
+    productController.getAllAdmin
+);
 
 /**
  * POST /api/admin/products
  * Crear producto (solo admin)
  */
 router.post(
-  '/products',
-  authenticateToken,
-  requireAdmin,
-  [
-    body('name').notEmpty().withMessage('El nombre es requerido'),
-    body('price').isFloat({ min: 0 }).withMessage('Precio inválido'),
-    body('stock').isInt({ min: 0 }).withMessage('Stock inválido')
-  ],
-  productController.create
+    '/products',
+    authenticateToken,
+    requireAdmin, [
+        body('name').notEmpty().withMessage('El nombre es requerido'),
+        body('price').isFloat({ min: 0 }).withMessage('Precio inválido'),
+        body('stock').isInt({ min: 0 }).withMessage('Stock inválido')
+    ],
+    productController.create
 );
 
 /**
@@ -26,11 +35,11 @@ router.post(
  * Editar producto (solo admin)
  */
 router.put(
-  '/products/:id',
-  authenticateToken,
-  requireAdmin,
-  param('id').isInt(),
-  productController.update
+    '/products/:id',
+    authenticateToken,
+    requireAdmin,
+    param('id').isInt(),
+    productController.update
 );
 
 /**
@@ -38,11 +47,11 @@ router.put(
  * Eliminar producto (solo admin)
  */
 router.delete(
-  '/products/:id',
-  authenticateToken,
-  requireAdmin,
-  param('id').isInt(),
-  productController.delete
+    '/products/:id',
+    authenticateToken,
+    requireAdmin,
+    param('id').isInt(),
+    productController.delete
 );
 
 /**
@@ -50,10 +59,10 @@ router.delete(
  * Ver todos los pedidos (solo admin)
  */
 router.get(
-  '/orders',
-  authenticateToken,
-  requireAdmin,
-  orderController.getAllOrders
+    '/orders',
+    authenticateToken,
+    requireAdmin,
+    orderController.getAllOrders
 );
 
 /**
@@ -61,12 +70,12 @@ router.get(
  * Actualizar estado de una orden (solo admin)
  */
 router.put(
-  '/orders/:id/status',
-  authenticateToken,
-  requireAdmin,
-  param('id').isInt(),
-  body('status').isIn(['pending', 'completed', 'cancelled']).withMessage('Estado inválido'),
-  orderController.updateStatus
+    '/orders/:id/status',
+    authenticateToken,
+    requireAdmin,
+    param('id').isInt(),
+    body('status').isIn(['pending', 'completed', 'cancelled']).withMessage('Estado inválido'),
+    orderController.updateStatus
 );
 
 module.exports = router;

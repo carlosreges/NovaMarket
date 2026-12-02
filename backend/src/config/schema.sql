@@ -105,3 +105,24 @@ ON cart_items (cart_id, product_id);
 -- Control de inventario asociado a los pedidos
 ALTER TABLE orders
 ADD COLUMN IF NOT EXISTS stock_deducted BOOLEAN NOT NULL DEFAULT false;
+-- Validar precios regulares y promocionales.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'chk_products_regular_price'
+        AND conrelid = 'products'::regclass
+    ) THEN
+        ALTER TABLE products
+        ADD CONSTRAINT chk_products_regular_price
+        CHECK (
+            regular_price IS NULL
+            OR (
+                regular_price >= 0
+                AND regular_price >= price
+            )
+        );
+    END IF;
+END;
+$$;
