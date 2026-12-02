@@ -1,10 +1,13 @@
 
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/useCart";
+import { registrarEvento } from "../services/trackingService";
+import { crearPedidoDemo } from "../services/pedidosDemoService";
 
 function Checkout() {
-  const { carrito, total } = useCart();
+  const { carrito, total, vaciarCarrito } = useCart();
+  const navigate = useNavigate();
 
   const [cliente, setCliente] = useState({
     name: "",
@@ -12,10 +15,32 @@ function Checkout() {
     phone: "",
   });
 
-  const [datosValidados, setDatosValidados] =
-    useState(false);
+  const [errores, setErrores] = useState({});
+  const [errorGeneral, setErrorGeneral] = useState("");
+  const [datosValidados, setDatosValidados] = useState(false);
 
-    const [error, setError] = useState("");
+  const eventoRegistrado = useRef(false);
+  const pedidoEnProceso = useRef(false);
+
+  // Tracking de inicio del checkout.
+  useEffect(() => {
+    if (eventoRegistrado.current || carrito.length === 0) {
+      return;
+    }
+
+    eventoRegistrado.current = true;
+
+    registrarEvento("begin_checkout", {
+      value: Number(total),
+      currency: "ARS",
+      items: carrito.map((producto) => ({
+        item_id: producto.codigo || String(producto.id),
+        item_name: producto.nombre,
+        price: Number(producto.precio),
+        quantity: Number(producto.cantidad),
+      })),
+    });
+  }, [carrito, total]);
 
   const formatoPrecio = (precio) =>
     Number(precio).toLocaleString("es-AR", {
@@ -31,43 +56,133 @@ function Checkout() {
       [name]: value,
     }));
 
+    setErrores((anterior) => ({
+      ...anterior,
+      [name]: "",
+    }));
+
+    setErrorGeneral("");
     setDatosValidados(false);
   };
 
- 
-const handleSubmit = (e) => {
-  e.preventDefault();
+  const validarFormulario = () => {
+    const nuevosErrores = {};
 
-  setError("");
-  setDatosValidados(false);
+    const nombre = cliente.name.trim();
+    const email = cliente.email.trim();
+    const telefono = cliente.phone.trim();
 
-  if (carrito.length === 0) {
-    setError("No podés continuar con el carrito vacío.");
-    return;
-  }
+    if (!nombre) {
+      nuevosErrores.name = "Ingresá tu nombre completo.";
+    } else if (nombre.length < 3) {
+      nuevosErrores.name =
+        "El nombre debe tener al menos 3 caracteres.";
+    }
 
-  const stockInsuficiente = carrito.some(
-    (producto) =>
-      producto.stock <= 0 ||
-      producto.cantidad > producto.stock ||
-      producto.cantidad < 1
-  );
+    if (!email) {
+      nuevosErrores.email = "Ingresá tu correo electrónico.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      nuevosErrores.email =
+        "Ingresá un correo electrónico válido.";
+    }
 
-  if (stockInsuficiente) {
-    setError(
-      "Uno o más productos no tienen stock suficiente."
-    );
-    return;
-  }
+    if (telefono) {
+      const digitos = telefono.replace(/\D/g, "");
+      const caracteresValidos = /^[+\d\s()-]+$/.test(telefono);
 
-  if (!cliente.name.trim() || !cliente.email.trim()) {
-    setError("Completá los datos obligatorios.");
-    return;
-  }
+      if (
+        !caracteresValidos ||
+        digitos.length < 7 ||
+        digitos.length > 15
+      ) {
+        nuevosErrores.phone =
+          "Ingresá un teléfono válido de 7 a 15 dígitos.";
+      }
+    }
 
-  // Todavía no enviamos el pedido a Backend.
-  setDatosValidados(true);
-};
+    setErrores(nuevosErrores);
+
+    return Object.keys(nuevosErrores).length === 0;
+  };
+
+  const validarCarrito = () => {
+    if (carrito.length === 0) {
+      setErrorGeneral(
+        "No podés continuar con el carrito vacío."
+      );
+      return false;
+    }
+
+    const stockInsuficiente = carrito.some((producto) => {
+      const stock = Number(producto.stock);
+      const cantidad = Number(producto.cantidad);
+
+      return (
+        !Number.isFinite(stock) ||
+        !Number.isInteger(cantidad) ||
+        stock <= 0 ||
+        cantidad > stock ||
+        cantidad < 1
+      );
+    });
+
+    if (stockInsuficiente) {
+      setErrorGeneral(
+        "Uno o más productos no tienen stock suficiente."
+      );
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    setErrorGeneral("");
+    setDatosValidados(false);
+
+    if (!validarCarrito()) return;
+    if (!validarFormulario()) return;
+
+    setDatosValidados(true);
+  };
+
+  const confirmarPedido = () => {
+    if (!datosValidados || pedidoEnProceso.current) {
+      return;
+    }
+
+    setErrorGeneral("");
+
+    if (!validarCarrito()) return;
+    if (!validarFormulario()) return;
+
+    pedidoEnProceso.current = true;
+
+    let pedido;
+
+    try {
+      // Pedido local de demostración.
+      // No se envían datos al Backend.
+      // No se registra una compra real.
+      pedido = crearPedidoDemo({ carrito });
+    } catch (error) {
+      setErrorGeneral(
+        error.message || "No se pudo confirmar el pedido."
+      );
+
+      pedidoEnProceso.current = false;
+      return;
+    }
+
+    vaciarCarrito();
+
+    navigate("/confirmacion", {
+      state: { pedido },
+      replace: true,
+    });
+  };
 
   return (
     <section className="checkout">
@@ -81,13 +196,14 @@ const handleSubmit = (e) => {
       {carrito.length === 0 ? (
         <div>
           <p>Tu carrito está vacío.</p>
+
           <Link to="/productos">
             Volver al catálogo
           </Link>
         </div>
       ) : (
         <>
-          <h3>Resumen del pedido</h3>
+          <h3>Paso 1 — Resumen del pedido</h3>
 
           {carrito.map((producto) => (
             <article key={producto.id}>
@@ -110,16 +226,21 @@ const handleSubmit = (e) => {
           </h3>
 
           <p>
-            Backend validará los precios y el stock
-            al confirmar el pedido.
+            Los precios y el stock deberán ser
+            validados por el Backend antes de
+            realizar pedidos reales.
           </p>
 
-          <h3>Datos del cliente</h3>
+          <h3>Paso 2 — Datos del cliente</h3>
 
-          <form onSubmit={handleSubmit}>
+          <p>
+            Utilizá datos ficticios para esta demostración.
+          </p>
+
+          <form onSubmit={handleSubmit} noValidate>
             <div>
               <label htmlFor="name">
-                Nombre completo
+                Nombre completo *
               </label>
 
               <input
@@ -128,14 +249,29 @@ const handleSubmit = (e) => {
                 type="text"
                 value={cliente.name}
                 onChange={handleChange}
+                placeholder="Ej.: Ana Pérez"
                 autoComplete="name"
                 required
+                aria-invalid={Boolean(errores.name)}
+                aria-describedby={
+                  errores.name ? "name-error" : undefined
+                }
               />
+
+              {errores.name && (
+                <p
+                  id="name-error"
+                  className="mensaje-error"
+                  role="alert"
+                >
+                  {errores.name}
+                </p>
+              )}
             </div>
 
             <div>
               <label htmlFor="email">
-                Correo electrónico
+                Correo electrónico *
               </label>
 
               <input
@@ -144,9 +280,24 @@ const handleSubmit = (e) => {
                 type="email"
                 value={cliente.email}
                 onChange={handleChange}
+                placeholder="ejemplo@correo.com"
                 autoComplete="email"
                 required
+                aria-invalid={Boolean(errores.email)}
+                aria-describedby={
+                  errores.email ? "email-error" : undefined
+                }
               />
+
+              {errores.email && (
+                <p
+                  id="email-error"
+                  className="mensaje-error"
+                  role="alert"
+                >
+                  {errores.email}
+                </p>
+              )}
             </div>
 
             <div>
@@ -160,25 +311,62 @@ const handleSubmit = (e) => {
                 type="tel"
                 value={cliente.phone}
                 onChange={handleChange}
+                placeholder="Ej.: 11 1234-5678"
                 autoComplete="tel"
+                aria-invalid={Boolean(errores.phone)}
+                aria-describedby={
+                  errores.phone ? "phone-error" : undefined
+                }
               />
+
+              {errores.phone && (
+                <p
+                  id="phone-error"
+                  className="mensaje-error"
+                  role="alert"
+                >
+                  {errores.phone}
+                </p>
+              )}
             </div>
+
+            <p>* Campos obligatorios</p>
 
             <button type="submit">
               Validar datos
             </button>
           </form>
 
-{error && (
-  <p role="alert" className="mensaje-error">
-    {error}
-  </p>
-)}
-          {datosValidados && (
-            <p role="status">
-              Datos completos. El pedido todavía
-              no fue enviado a Backend.
+          {errorGeneral && (
+            <p role="alert" className="mensaje-error">
+              {errorGeneral}
             </p>
+          )}
+
+          {datosValidados && (
+            <div className="checkout-confirmacion">
+              <h3>Paso 3 — Confirmar pedido</h3>
+
+              <p role="status">
+                Datos validados correctamente.
+                Ya podés confirmar tu pedido simulado.
+              </p>
+
+              <p>
+                Total: {formatoPrecio(total)}
+              </p>
+
+              <button
+                type="button"
+                onClick={confirmarPedido}
+              >
+                Confirmar pedido simulado
+              </button>
+
+              <p>
+                No se realizará ningún cobro real.
+              </p>
+            </div>
           )}
 
           <Link to="/carrito">
