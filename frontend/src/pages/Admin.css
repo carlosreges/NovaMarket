@@ -76,3 +76,207 @@
         font-size: 1.5rem;
     }
 }
+
+/* Gestion administrativa de productos */
+.admin-indicadores {
+    margin-bottom: 24px;
+}
+
+.admin-indicadores strong {
+    display: block;
+    font-size: 2rem;
+    color: #1769e0;
+}
+
+.admin-herramientas {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.admin-buscador {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: min(220px, 100%);
+}
+
+.admin-buscador input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.admin-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.admin-boton:hover {
+    background: #1d4ed8;
+}
+
+.admin-boton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-tabla-contenedor {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.admin-tabla {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-tabla th,
+.admin-tabla td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-tabla th {
+    background: #eef3fc;
+    color: #102447;
+}
+
+.admin-tabla tr:hover td {
+    background: #f8fafc;
+}
+
+.admin-tabla .admin-estado-activo {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.admin-tabla .admin-estado-inactivo {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.admin-error {
+    padding: 12px;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.admin-page :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* Alta de productos */
+.admin-acciones {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.admin-form-card {
+    margin-bottom: 24px;
+}
+
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border: 0;
+    padding: 0;
+    margin: 20px 0;
+    min-width: 0;
+}
+
+.admin-form label {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: #17233b;
+    font: inherit;
+}
+
+.admin-form textarea {
+    resize: vertical;
+}
+
+.admin-boton-secundario {
+    min-height: 44px;
+    padding: 10px 18px;
+    background: #f1f5f9;
+    color: #17233b;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.admin-exito {
+    padding: 14px;
+    border-radius: 8px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* Acciones de estado de productos */
+.admin-boton-desactivar,
+.admin-boton-reactivar {
+    min-height: 44px;
+    padding: 10px 14px;
+    margin: 4px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-boton-desactivar {
+    background: #fff1f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.admin-boton-reactivar {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.admin-tabla button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-tabla {
+    min-width: 800px;
+}

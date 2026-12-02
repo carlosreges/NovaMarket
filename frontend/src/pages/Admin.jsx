@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import "./Admin.css";
 
@@ -21,7 +22,7 @@ function Admin() {
         <article className="admin-card">
           <h2>Productos</h2>
           <p>Alta, edición y baja de productos del catálogo.</p>
-          <span>Próximamente</span>
+          <Link className="admin-boton" to="/admin/productos">Gestionar productos</Link>
         </article>
 
         <article className="admin-card">

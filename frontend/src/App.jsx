@@ -13,6 +13,7 @@ import ConfirmacionPedido from "./pages/ConfirmacionPedido";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
+import AdminProductos from "./pages/AdminProductos";
 import AccesoDenegado from "./pages/AccesoDenegado";
 
 function App() {
@@ -40,6 +41,14 @@ function App() {
             element={
               <ProtectedRoute rol="admin">
                 <Admin />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/productos"
+            element={
+              <ProtectedRoute rol="admin">
+                <AdminProductos />
               </ProtectedRoute>
             }
           />
