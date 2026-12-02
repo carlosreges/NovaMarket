@@ -101,3 +101,7 @@ WHERE status = 'active';
 -- Evitar productos duplicados dentro de un carrito
 CREATE UNIQUE INDEX IF NOT EXISTS idx_cart_items_unique_product
 ON cart_items (cart_id, product_id);
+
+-- Control de inventario asociado a los pedidos
+ALTER TABLE orders
+ADD COLUMN IF NOT EXISTS stock_deducted BOOLEAN NOT NULL DEFAULT false;

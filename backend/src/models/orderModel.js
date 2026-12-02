@@ -1,93 +1,348 @@
 const pool = require('../config/db');
 
+// Errores controlados de pedidos.
+function errorPedido(code, message) {
+    const error = new Error(message);
+    error.code = code;
+    return error;
+}
+
 const orderModel = {
-  async create({ userId, total, items, discount = 0, payment_method }) {
-    const client = await pool.connect();
-    try {
-      await client.query('BEGIN');
 
-      const orderResult = await client.query(
-        `INSERT INTO orders (user_id, total, status, discount, payment_method) 
-         VALUES ($1, $2, 'pending', $3, $4) 
-         RETURNING *`,
-        [userId, total, discount, payment_method]
-      );
-      const order = orderResult.rows[0];
+    // Crear pedido desde el carrito activo.
+    async create({ userId, payment_method }) {
+        const client = await pool.connect();
 
-      for (const item of items) {
-        await client.query(
-          `INSERT INTO order_items (order_id, product_id, quantity, unit_price) 
-           VALUES ($1, $2, $3, $4)`,
-          [order.id, item.productId, item.quantity, item.price]
+        try {
+            await client.query('BEGIN');
+
+            // Bloquear operaciones simultáneas del usuario.
+            await client.query(
+                'SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]
+            );
+
+            // Obtener el carrito activo.
+            const carritoResult = await client.query(
+                `SELECT * FROM carts
+                 WHERE user_id = $1
+                 AND status = 'active'
+                 ORDER BY created_at DESC
+                 LIMIT 1
+                 FOR UPDATE`, [userId]
+            );
+
+            if (carritoResult.rows.length === 0) {
+                throw errorPedido(
+                    'ORDER_CART_EMPTY',
+                    'No hay un carrito activo.'
+                );
+            }
+
+            const carrito = carritoResult.rows[0];
+
+            // Obtener los productos reales del carrito.
+            const itemsResult = await client.query(
+                `SELECT product_id, quantity
+                 FROM cart_items
+                 WHERE cart_id = $1
+                 ORDER BY product_id
+                 FOR UPDATE`, [carrito.id]
+            );
+
+            if (itemsResult.rows.length === 0) {
+                throw errorPedido(
+                    'ORDER_CART_EMPTY',
+                    'El carrito está vacío.'
+                );
+            }
+
+            const itemsValidados = [];
+            let totalCentavos = BigInt(0);
+
+            // Validar precios, disponibilidad y stock.
+            for (const item of itemsResult.rows) {
+
+                const productoResult = await client.query(
+                    `SELECT id, name, price, stock, is_active,
+                            (price * 100)::bigint AS price_cents
+                     FROM products
+                     WHERE id = $1
+                     FOR UPDATE`, [item.product_id]
+                );
+
+                if (productoResult.rows.length === 0) {
+                    throw errorPedido(
+                        'ORDER_PRODUCT_NOT_FOUND',
+                        'Producto no encontrado.'
+                    );
+                }
+
+                const producto = productoResult.rows[0];
+                const cantidad = Number(item.quantity);
+
+                if (!producto.is_active) {
+                    throw errorPedido(
+                        'ORDER_PRODUCT_INACTIVE',
+                        'Producto no disponible.'
+                    );
+                }
+
+                if (!Number.isInteger(cantidad) ||
+                    cantidad < 1
+                ) {
+                    throw errorPedido(
+                        'ORDER_INVALID_QUANTITY',
+                        'Cantidad inválida.'
+                    );
+                }
+
+                if (cantidad > producto.stock) {
+                    throw errorPedido(
+                        'ORDER_STOCK_INSUFFICIENT',
+                        'Stock insuficiente para ' + producto.name
+                    );
+                }
+
+                totalCentavos +=
+                    BigInt(producto.price_cents) *
+                    BigInt(cantidad);
+
+                itemsValidados.push({
+                    productId: producto.id,
+                    quantity: cantidad,
+                    price: producto.price
+                });
+            }
+
+            // Respetar el límite DECIMAL(10,2).
+            if (totalCentavos > BigInt("9999999999")) {
+                throw errorPedido(
+                    'ORDER_INVALID_TOTAL',
+                    'El total supera el importe permitido.'
+                );
+            }
+
+            const total =
+                (Number(totalCentavos) / 100).toFixed(2);
+
+            // Crear pedido con el total calculado.
+            const orderResult = await client.query(
+                `INSERT INTO orders
+     (user_id, total, status, discount, payment_method, stock_deducted)
+     VALUES ($1, $2, 'pending', $3, $4, true)
+     RETURNING *`, [
+                    userId,
+                    total,
+                    0,
+                    payment_method || 'simulado'
+                ]
+            );
+            const order = orderResult.rows[0];
+
+            for (const item of itemsValidados) {
+
+                // Guardar el precio histórico real.
+                await client.query(
+                    `INSERT INTO order_items
+                     (order_id, product_id, quantity, unit_price)
+                     VALUES ($1, $2, $3, $4)`, [
+                        order.id,
+                        item.productId,
+                        item.quantity,
+                        item.price
+                    ]
+                );
+
+                // Descontar stock.
+                const resultado = await client.query(
+                    `UPDATE products
+                     SET stock = stock - $1,
+                         updated_at = CURRENT_TIMESTAMP
+                     WHERE id = $2
+                     AND stock >= $1
+                     RETURNING id`, [item.quantity, item.productId]
+                );
+
+                if (resultado.rows.length === 0) {
+                    throw errorPedido(
+                        'ORDER_STOCK_INSUFFICIENT',
+                        'Stock insuficiente.'
+                    );
+                }
+            }
+
+            // Marcar carrito como convertido.
+            await client.query(
+                `UPDATE carts
+                 SET status = 'converted',
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $1`, [carrito.id]
+            );
+
+            await client.query('COMMIT');
+
+            return order;
+
+        } catch (err) {
+            await client.query('ROLLBACK');
+            throw err;
+
+        } finally {
+            client.release();
+        }
+    },
+
+    // Consultar pedido por ID.
+    async getById(id, userId, isAdmin = false) {
+        let query = 'SELECT * FROM orders WHERE id = $1';
+        const params = [id];
+
+        if (!isAdmin) {
+            query += ' AND user_id = $2';
+            params.push(userId);
+        }
+
+        const result = await pool.query(query, params);
+
+        return result.rows[0] || null;
+    },
+
+    // Consultar productos de un pedido.
+    async getItems(orderId) {
+        const result = await pool.query(
+            `SELECT oi.id,
+                    oi.product_id,
+                    p.name AS product_name,
+                    oi.quantity,
+                    oi.unit_price
+             FROM order_items oi
+             LEFT JOIN products p ON oi.product_id = p.id
+             WHERE oi.order_id = $1`, [orderId]
         );
-      }
 
-      // Marcar carrito activo como convertido
-      await client.query(
-        `UPDATE carts SET status = 'converted', updated_at = CURRENT_TIMESTAMP 
-         WHERE user_id = $1 AND status = 'active'`,
-        [userId]
-      );
+        return result.rows;
+    },
 
-      await client.query('COMMIT');
-      return order;
-    } catch (err) {
-      await client.query('ROLLBACK');
-      throw err;
-    } finally {
-      client.release();
+    // Consultar pedidos de un usuario.
+    async getAllForUser(userId) {
+        const result = await pool.query(
+            `SELECT * FROM orders
+             WHERE user_id = $1
+             ORDER BY created_at DESC`, [userId]
+        );
+
+        return result.rows;
+    },
+
+    // Consultar todos los pedidos para administración.
+    async getAll() {
+        const result = await pool.query(
+            `SELECT o.*,
+                    u.name AS user_name,
+                    u.email AS user_email
+             FROM orders o
+             JOIN users u ON o.user_id = u.id
+             ORDER BY o.created_at DESC`
+        );
+
+        return result.rows;
+    },
+    // Actualizar estado del pedido y devolver stock.
+    async updateStatus(id, status) {
+        const client = await pool.connect();
+
+        try {
+            await client.query('BEGIN');
+
+            const resultado = await client.query(
+                `SELECT * FROM orders
+                 WHERE id = $1
+                 FOR UPDATE`, [id]
+            );
+
+            if (resultado.rows.length === 0) {
+                await client.query('ROLLBACK');
+                return null;
+            }
+
+            const order = resultado.rows[0];
+
+            if (order.status === 'cancelled') {
+                throw errorPedido(
+                    'ORDER_ALREADY_CANCELLED',
+                    'El pedido ya está cancelado.'
+                );
+            }
+
+            if (
+                order.status === 'completed' &&
+                status !== 'completed'
+            ) {
+                throw errorPedido(
+                    'ORDER_ALREADY_COMPLETED',
+                    'El pedido ya está completado.'
+                );
+            }
+
+            // Devolver stock una sola vez.
+            if (
+                status === 'cancelled' &&
+                order.stock_deducted === true
+            ) {
+                const items = await client.query(
+                    `SELECT product_id, quantity
+                     FROM order_items
+                     WHERE order_id = $1
+                     ORDER BY product_id`, [id]
+                );
+
+                if (items.rows.length === 0) {
+                    throw errorPedido(
+                        'ORDER_RESTOCK_FAILED',
+                        'El pedido no contiene productos.'
+                    );
+                }
+
+                for (const item of items.rows) {
+                    const producto = await client.query(
+                        `UPDATE products
+                         SET stock = stock + $1,
+                             updated_at = CURRENT_TIMESTAMP
+                         WHERE id = $2
+                         RETURNING id`, [item.quantity, item.product_id]
+                    );
+
+                    if (producto.rows.length === 0) {
+                        throw errorPedido(
+                            'ORDER_RESTOCK_FAILED',
+                            'No se pudo devolver el stock.'
+                        );
+                    }
+                }
+            }
+            const stockDeducted = status === 'cancelled' ?
+                false :
+                order.stock_deducted;
+
+            const actualizado = await client.query(
+                `UPDATE orders
+     SET status = $1,
+         stock_deducted = $3
+     WHERE id = $2
+     RETURNING *`, [status, id, stockDeducted]
+            );
+
+            await client.query('COMMIT');
+
+            return actualizado.rows[0];
+
+        } catch (error) {
+            await client.query('ROLLBACK');
+            throw error;
+
+        } finally {
+            client.release();
+        }
     }
-  },
-
-  async getById(id, userId, isAdmin = false) {
-    let query = `SELECT * FROM orders WHERE id = $1`;
-    const params = [id];
-
-    if (!isAdmin) {
-      query += ` AND user_id = $2`;
-      params.push(userId);
-    }
-
-    const result = await pool.query(query, params);
-    return result.rows[0] || null;
-  },
-
-  async getItems(orderId) {
-    const result = await pool.query(
-      `SELECT oi.id, oi.product_id, p.name AS product_name, oi.quantity, oi.unit_price 
-       FROM order_items oi 
-       JOIN products p ON oi.product_id = p.id 
-       WHERE oi.order_id = $1`,
-      [orderId]
-    );
-    return result.rows;
-  },
-
-  async getAllForUser(userId) {
-    const result = await pool.query(
-      `SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC`,
-      [userId]
-    );
-    return result.rows;
-  },
-
-  async getAll() {
-    const result = await pool.query(
-      `SELECT o.*, u.name AS user_name, u.email AS user_email 
-       FROM orders o 
-       JOIN users u ON o.user_id = u.id 
-       ORDER BY o.created_at DESC`
-    );
-    return result.rows;
-  },
-
-  async updateStatus(id, status) {
-    const result = await pool.query(
-      `UPDATE orders SET status = $1 WHERE id = $2 RETURNING *`,
-      [status, id]
-    );
-    return result.rows[0] || null;
-  },
 };
-
 module.exports = orderModel;

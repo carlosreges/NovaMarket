@@ -9,15 +9,10 @@ const { authenticateToken, requireAdmin } = require('../middleware/authMiddlewar
  * Crear orden desde carrito (requiere auth)
  */
 router.post(
-  '/',
-  authenticateToken,
-  [
-    body('items').isArray({ min: 1 }).withMessage('Se requiere al menos un ítem'),
-    body('total').isFloat({ min: 0 }).withMessage('Total inválido')
-  ],
-  orderController.create
+    '/',
+    authenticateToken,
+    orderController.create
 );
-
 /**
  * GET /api/orders
  * Ver mis órdenes (requiere auth)
@@ -29,10 +24,10 @@ router.get('/', authenticateToken, orderController.getMyOrders);
  * Ver detalle de una orden (requiere auth)
  */
 router.get(
-  '/:id',
-  authenticateToken,
-  param('id').isInt(),
-  orderController.getById
+    '/:id',
+    authenticateToken,
+    param('id').isInt(),
+    orderController.getById
 );
 
 /**
@@ -41,10 +36,10 @@ router.get(
  * Montado en app.js bajo /api/admin
  */
 router.get(
-  '/orders',
-  authenticateToken,
-  requireAdmin,
-  orderController.getAllOrders
+    '/orders',
+    authenticateToken,
+    requireAdmin,
+    orderController.getAllOrders
 );
 
 /**
@@ -52,12 +47,12 @@ router.get(
  * Admin: actualizar estado de orden (requiere auth + admin)
  */
 router.put(
-  '/:id/status',
-  authenticateToken,
-  requireAdmin,
-  param('id').isInt(),
-  body('status').isIn(['pending', 'completed', 'cancelled']).withMessage('Estado inválido'),
-  orderController.updateStatus
+    '/:id/status',
+    authenticateToken,
+    requireAdmin,
+    param('id').isInt(),
+    body('status').isIn(['pending', 'completed', 'cancelled']).withMessage('Estado inválido'),
+    orderController.updateStatus
 );
 
 module.exports = router;
