@@ -9,7 +9,7 @@ const CAMPOS_PEDIDO = `
     total,
     discount,
     payment_method,
-    created_at,
+    created_at AT TIME ZONE 'UTC' AS created_at,
     stock_deducted
 `;
 
@@ -285,7 +285,7 @@ const orderModel = {
                     o.total,
                     o.discount,
                     o.payment_method,
-                    o.created_at,
+                    o.created_at AT TIME ZONE 'UTC' AS created_at,
                     o.stock_deducted,
                     COALESCE(
                         u.name,
