@@ -4,6 +4,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/useCart";
 import { registrarEvento } from "../services/trackingService";
 import { crearPedidoDemo } from "../services/pedidosDemoService";
+import { crearPedidoInvitado } from "../services/checkoutService";
+
+const USAR_API = import.meta.env.VITE_USAR_API === "true";
 
 function Checkout() {
   const { carrito, total, vaciarCarrito } = useCart();
@@ -18,6 +21,7 @@ function Checkout() {
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState("");
   const [datosValidados, setDatosValidados] = useState(false);
+  const [procesando, setProcesando] = useState(false);
 
   const eventoRegistrado = useRef(false);
   const pedidoEnProceso = useRef(false);
@@ -148,7 +152,7 @@ function Checkout() {
     setDatosValidados(true);
   };
 
-  const confirmarPedido = () => {
+  const confirmarPedido = async () => {
     if (!datosValidados || pedidoEnProceso.current) {
       return;
     }
@@ -159,29 +163,70 @@ function Checkout() {
     if (!validarFormulario()) return;
 
     pedidoEnProceso.current = true;
+    setProcesando(true);
 
-    let pedido;
+    let claveStorage;
 
     try {
-      // Pedido local de demostración.
-      // No se envían datos al Backend.
-      // No se registra una compra real.
-      pedido = crearPedidoDemo({ carrito });
+      let pedido;
+
+      if (USAR_API) {
+        const items = carrito.map((producto) => ({
+          product_id: Number(producto.id),
+          quantity: Number(producto.cantidad),
+        })).sort((a, b) => a.product_id - b.product_id);
+
+        claveStorage =
+          "novamarket-checkout:" + JSON.stringify(items);
+
+        let idempotencyKey =
+          sessionStorage.getItem(claveStorage);
+
+        if (!idempotencyKey) {
+          idempotencyKey = crypto.randomUUID();
+
+          sessionStorage.setItem(
+            claveStorage,
+            idempotencyKey
+          );
+        }
+
+        pedido = await crearPedidoInvitado({
+          carrito,
+          idempotencyKey,
+        });
+
+        if (pedido.status === "cancelled") {
+          sessionStorage.removeItem(claveStorage);
+          setDatosValidados(false);
+
+          throw new Error(
+            "El pedido anterior fue cancelado. Volvé a validar los datos para iniciar otro."
+          );
+        }
+      } else {
+        pedido = crearPedidoDemo({ carrito });
+      }
+
+      vaciarCarrito();
+
+      if (claveStorage) {
+        sessionStorage.removeItem(claveStorage);
+      }
+
+      navigate("/confirmacion", {
+        state: { pedido },
+        replace: true,
+      });
+
     } catch (error) {
       setErrorGeneral(
         error.message || "No se pudo confirmar el pedido."
       );
 
       pedidoEnProceso.current = false;
-      return;
+      setProcesando(false);
     }
-
-    vaciarCarrito();
-
-    navigate("/confirmacion", {
-      state: { pedido },
-      replace: true,
-    });
   };
 
   return (
@@ -249,6 +294,7 @@ function Checkout() {
                 type="text"
                 value={cliente.name}
                 onChange={handleChange}
+                disabled={procesando}
                 placeholder="Ej.: Ana Pérez"
                 autoComplete="name"
                 required
@@ -280,6 +326,7 @@ function Checkout() {
                 type="email"
                 value={cliente.email}
                 onChange={handleChange}
+                disabled={procesando}
                 placeholder="ejemplo@correo.com"
                 autoComplete="email"
                 required
@@ -311,6 +358,7 @@ function Checkout() {
                 type="tel"
                 value={cliente.phone}
                 onChange={handleChange}
+                disabled={procesando}
                 placeholder="Ej.: 11 1234-5678"
                 autoComplete="tel"
                 aria-invalid={Boolean(errores.phone)}
@@ -332,7 +380,7 @@ function Checkout() {
 
             <p>* Campos obligatorios</p>
 
-            <button type="submit">
+            <button type="submit" disabled={procesando}>
               Validar datos
             </button>
           </form>
@@ -359,8 +407,10 @@ function Checkout() {
               <button
                 type="button"
                 onClick={confirmarPedido}
+                disabled={procesando}
+                aria-busy={procesando}
               >
-                Confirmar pedido simulado
+                {procesando ? "Procesando pedido..." : "Confirmar pedido simulado"}
               </button>
 
               <p>

@@ -1,11 +1,12 @@
+
 import { Link, useLocation } from "react-router-dom";
 import "./ConfirmacionPedido.css";
 
 function ConfirmacionPedido() {
   const location = useLocation();
-  const pedido = location.state?.pedido;
+  const pedido = location.state && location.state.pedido;
 
-  if (!pedido?.id || !pedido?.tracking_code) {
+  if (!pedido || !pedido.id) {
     return (
       <section className="confirmacion-page">
         <div className="confirmacion-card confirmacion-card--empty">
@@ -30,56 +31,85 @@ function ConfirmacionPedido() {
     );
   }
 
-  const totalFormateado = Number(
-    pedido.total
-  ).toLocaleString("es-AR", {
-    style: "currency",
-    currency: "ARS",
-  });
+  const conectadoBackend = pedido.origen === "backend";
+
+  const estados = {
+    pending: "Pendiente",
+    completed: "Completado",
+    cancelled: "Cancelado",
+    CONFIRMADO: "Confirmado",
+  };
+
+  const estado = estados[pedido.status] || pedido.status;
+
+  const formatearPrecio = (precio) =>
+    Number(precio).toLocaleString("es-AR", {
+      style: "currency",
+      currency: "ARS",
+    });
 
   const fechaFormateada = pedido.fecha
     ? new Date(pedido.fecha).toLocaleString("es-AR")
     : "No disponible";
 
+  const cancelado = pedido.status === "cancelled";
+
   return (
     <section className="confirmacion-page">
       <div className="confirmacion-card">
-        <div className="confirmacion-icono">✅</div>
+
+        <div className="confirmacion-icono">
+          {cancelado ? "ℹ️" : "✅"}
+        </div>
 
         <p className="confirmacion-badge">
-          Pedido simulado registrado
+          {conectadoBackend
+            ? "Pedido registrado en QA"
+            : "Pedido simulado registrado"}
         </p>
 
-        <h2>¡Pedido simulado confirmado!</h2>
+        <h2>
+          {cancelado
+            ? "Pedido cancelado"
+            : "¡Pedido simulado confirmado!"}
+        </h2>
 
         <p className="confirmacion-descripcion">
-          Tu pedido se registró correctamente.
-          No se realizó ningún cobro real.
+          {cancelado
+            ? "Este pedido fue cancelado."
+            : "Tu pedido se registró correctamente."}
+          {" "}No se realizó ningún cobro real.
         </p>
 
         <div className="confirmacion-resumen">
+
           <div className="confirmacion-fila">
             <span className="confirmacion-etiqueta">
               Número de pedido
             </span>
+
             <span className="confirmacion-valor">
               {pedido.id}
             </span>
           </div>
 
-          <div className="confirmacion-fila">
-            <span className="confirmacion-etiqueta">
-              Código de seguimiento
-            </span>
-            <span className="confirmacion-valor confirmacion-codigo">
-              {pedido.tracking_code}
-            </span>
-          </div>
+          {pedido.tracking_code && (
+            <div className="confirmacion-fila">
+              <span className="confirmacion-etiqueta">
+                Código de seguimiento
+              </span>
+
+              <span className="confirmacion-valor confirmacion-codigo">
+                {pedido.tracking_code}
+              </span>
+            </div>
+          )}
 
           <div className="confirmacion-fila">
             <span className="confirmacion-etiqueta">
               Fecha
             </span>
+
             <span className="confirmacion-valor">
               {fechaFormateada}
             </span>
@@ -89,8 +119,9 @@ function ConfirmacionPedido() {
             <span className="confirmacion-etiqueta">
               Estado
             </span>
+
             <span className="confirmacion-estado">
-              {pedido.status}
+              {estado}
             </span>
           </div>
 
@@ -98,47 +129,62 @@ function ConfirmacionPedido() {
             <span className="confirmacion-etiqueta">
               Total del pedido
             </span>
+
             <span className="confirmacion-total">
-              {totalFormateado}
+              {formatearPrecio(pedido.total)}
             </span>
           </div>
         </div>
 
-        {Array.isArray(pedido.items) && pedido.items.length > 0 && (
-          <div className="confirmacion-productos">
-            <h3>Resumen de productos</h3>
+        {Array.isArray(pedido.items) &&
+          pedido.items.length > 0 && (
+            <div className="confirmacion-productos">
+              <h3>Resumen de productos</h3>
 
-            <ul>
-              {pedido.items.map((item) => (
-                <li key={item.codigo || item.product_id}>
-                  <span>
-                    {item.nombre} x {item.cantidad}
-                  </span>
-                  <strong>
-                    {Number(item.subtotal).toLocaleString(
-                      "es-AR",
-                      {
-                        style: "currency",
-                        currency: "ARS",
-                      }
-                    )}
-                  </strong>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+              <ul>
+                {pedido.items.map((item) => (
+                  <li key={item.codigo || item.product_id}>
+                    <span>
+                      {item.nombre} x {item.cantidad}
+                    </span>
+
+                    <strong>
+                      {formatearPrecio(item.subtotal)}
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
         <div className="confirmacion-nota">
-          <p>
-            Guardá tu código de seguimiento para esta
-            demostración.
-          </p>
-          <p>
-            Este pedido es simulado y todavía no cuenta
-            con seguimiento real ni integración con
-            Backend.
-          </p>
+
+          {conectadoBackend ? (
+            <>
+              <p>
+                El pedido fue registrado en la base de datos
+                del entorno de pruebas.
+              </p>
+
+              <p>
+                Conservá tu número de pedido como referencia.
+                No incluye seguimiento de envíos ni pagos reales.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                Guardá tu código de seguimiento para esta
+                demostración.
+              </p>
+
+              <p>
+                Este pedido es simulado y se registra
+                únicamente en el navegador.
+              </p>
+            </>
+          )}
+
         </div>
 
         <div className="confirmacion-acciones">
