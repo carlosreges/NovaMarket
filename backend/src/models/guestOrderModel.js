@@ -9,7 +9,7 @@ function errorPedido(code, message) {
 
 const CAMPOS_PEDIDO = `
     id, user_id, status, total, discount,
-    payment_method, created_at, stock_deducted
+    payment_method, created_at AT TIME ZONE 'UTC' AS created_at, stock_deducted
 `;
 
 const guestOrderModel = {
