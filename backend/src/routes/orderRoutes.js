@@ -1,57 +1,39 @@
 const express = require('express');
 const router = express.Router();
-const { body, param } = require('express-validator');
-const orderController = require('../controllers/orderController');
-const { authenticateToken, requireAdmin } = require('../middleware/authMiddleware');
 
-/**
- * POST /api/orders
- * Crear orden desde carrito (requiere auth)
- */
+const orderController = require('../controllers/orderController');
+
+const {
+    authenticateToken,
+    requireAdmin
+} = require('../middleware/authMiddleware');
+
+// Crear pedido desde el carrito.
 router.post(
     '/',
     authenticateToken,
     orderController.create
 );
-/**
- * GET /api/orders
- * Ver mis órdenes (requiere auth)
- */
-router.get('/', authenticateToken, orderController.getMyOrders);
 
-/**
- * GET /api/orders/:id
- * Ver detalle de una orden (requiere auth)
- */
+// Listar pedidos del usuario autenticado.
+router.get(
+    '/',
+    authenticateToken,
+    orderController.getMyOrders
+);
+
+// Consultar detalle de un pedido.
 router.get(
     '/:id',
     authenticateToken,
-    param('id').isInt(),
     orderController.getById
 );
 
-/**
- * GET /api/admin/orders
- * Admin: ver todas las órdenes (requiere auth + admin)
- * Montado en app.js bajo /api/admin
- */
-router.get(
-    '/orders',
-    authenticateToken,
-    requireAdmin,
-    orderController.getAllOrders
-);
-
-/**
- * PUT /api/orders/:id/status
- * Admin: actualizar estado de orden (requiere auth + admin)
- */
+// Actualizar estado del pedido (solo admin).
 router.put(
     '/:id/status',
     authenticateToken,
     requireAdmin,
-    param('id').isInt(),
-    body('status').isIn(['pending', 'completed', 'cancelled']).withMessage('Estado inválido'),
     orderController.updateStatus
 );
 
