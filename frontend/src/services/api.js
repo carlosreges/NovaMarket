@@ -1,4 +1,3 @@
-
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -25,9 +24,13 @@ export async function apiRequest(endpoint, options = {}) {
       : await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      data?.message || `Error HTTP ${response.status}`
+    const error = new Error(
+      (data && data.message) || `Error HTTP ${response.status}`
     );
+
+    error.status = response.status;
+
+    throw error;
   }
 
   return data;

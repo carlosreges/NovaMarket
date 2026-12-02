@@ -49,3 +49,26 @@ export function registrarUsuario(datos) {
     province: datos.province,
   });
 }
+
+export async function recuperarSesion(token, signal) {
+  const respuesta = await apiRequest("/api/auth/me", {
+    token,
+    signal,
+  });
+
+  const user = respuesta.data.user;
+
+  if (!user || !["admin", "customer"].includes(user.role)) {
+    throw new Error("Respuesta de usuario invalida.");
+  }
+
+  return {
+    usuario: {
+      id: user.id,
+      nombre: user.name,
+      email: user.email,
+      rol: user.role,
+    },
+    token,
+  };
+}
