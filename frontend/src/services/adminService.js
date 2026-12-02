@@ -60,3 +60,38 @@ export async function reactivarProductoAdmin(token, id) {
     is_active: true,
   });
 }
+
+export async function listarPedidosAdmin(token, signal) {
+  const respuesta = await apiRequest("/api/admin/orders", {
+    token,
+    signal,
+  });
+
+  if (!Array.isArray(respuesta.data.orders)) {
+    throw new Error("Respuesta de pedidos invalida.");
+  }
+
+  return respuesta.data.orders;
+}
+
+export async function obtenerPedidoAdmin(token, id, signal) {
+  const respuesta = await apiRequest("/api/orders/" + id, {
+    token,
+    signal,
+  });
+
+  return respuesta.data.order;
+}
+
+export async function actualizarEstadoPedidoAdmin(token, id, status) {
+  const respuesta = await apiRequest(
+    "/api/admin/orders/" + id + "/status",
+    {
+      method: "PUT",
+      token,
+      body: JSON.stringify({ status }),
+    }
+  );
+
+  return respuesta.data.order;
+}

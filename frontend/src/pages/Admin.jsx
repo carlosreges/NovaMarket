@@ -34,7 +34,9 @@ function Admin() {
         <article className="admin-card">
           <h2>Pedidos</h2>
           <p>Consultá los pedidos y gestioná sus estados.</p>
-          <span>Próximamente</span>
+          <Link className="admin-boton" to="/admin/pedidos">
+            Gestionar pedidos
+          </Link>
         </article>
 
         <article className="admin-card">
