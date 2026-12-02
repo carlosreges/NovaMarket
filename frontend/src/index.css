@@ -1191,3 +1191,77 @@ header a:hover {
         padding: 18px;
     }
 }
+
+
+/* NOVAMARKET - TARJETAS COMPACTAS */
+
+.productos-grid {
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.product-card {
+    padding: 14px;
+    border-radius: 14px;
+}
+
+.product-card__imagen {
+    height: 150px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.product-card__sin-imagen {
+    gap: 6px;
+    font-size: 0.8rem;
+}
+
+.product-card__sin-imagen span:first-child {
+    font-size: 30px;
+}
+
+.product-card__informacion {
+    gap: 8px;
+}
+
+.product-card h3 {
+    font-size: 1rem;
+    margin: 0;
+}
+
+.product-card p {
+    margin: 0;
+}
+
+.product-card-precio {
+    font-size: 1.25rem;
+}
+
+.product-card-actions {
+    gap: 8px;
+}
+
+.product-card-actions button,
+.product-card-actions .ver-detalle {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+    .product-card {
+        padding: 12px;
+    }
+    .productos-grid {
+        gap: 14px;
+    }
+    .product-card__imagen {
+        height: 140px;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-card__imagen {
+        height: 130px;
+    }
+}
