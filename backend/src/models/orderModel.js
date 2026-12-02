@@ -1,5 +1,18 @@
 const pool = require('../config/db');
 
+// Campos permitidos en las respuestas de pedidos.
+// No exponer las claves de idempotencia.
+const CAMPOS_PEDIDO = `
+    id,
+    user_id,
+    status,
+    total,
+    discount,
+    payment_method,
+    created_at,
+    stock_deducted
+`;
+
 // Errores controlados de pedidos.
 function errorPedido(code, message) {
     const error = new Error(message);
@@ -16,7 +29,7 @@ const orderModel = {
         try {
             await client.query('BEGIN');
 
-            // Bloquear operaciones simultáneas del usuario.
+            // Bloquear operaciones simultaneas del usuario.
             await client.query(
                 'SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]
             );
@@ -114,7 +127,7 @@ const orderModel = {
                 });
             }
 
-            // Respetar el límite DECIMAL(10,2).
+            // Respetar el limite DECIMAL(10,2).
             if (totalCentavos > BigInt("9999999999")) {
                 throw errorPedido(
                     'ORDER_INVALID_TOTAL',
@@ -127,24 +140,35 @@ const orderModel = {
 
             // Crear pedido con el total calculado.
             const orderResult = await client.query(
-                `INSERT INTO orders
-     (user_id, total, status, discount, payment_method, stock_deducted)
-     VALUES ($1, $2, 'pending', $3, $4, true)
-     RETURNING *`, [
+                `INSERT INTO orders (
+                    user_id,
+                    total,
+                    status,
+                    discount,
+                    payment_method,
+                    stock_deducted
+                 )
+                 VALUES ($1, $2, 'pending', $3, $4, true)
+                 RETURNING ${CAMPOS_PEDIDO}`, [
                     userId,
                     total,
                     0,
                     payment_method || 'simulado'
                 ]
             );
+
             const order = orderResult.rows[0];
 
             for (const item of itemsValidados) {
 
-                // Guardar el precio histórico real.
+                // Guardar el precio historico real.
                 await client.query(
-                    `INSERT INTO order_items
-                     (order_id, product_id, quantity, unit_price)
+                    `INSERT INTO order_items (
+                        order_id,
+                        product_id,
+                        quantity,
+                        unit_price
+                     )
                      VALUES ($1, $2, $3, $4)`, [
                         order.id,
                         item.productId,
@@ -160,7 +184,10 @@ const orderModel = {
                          updated_at = CURRENT_TIMESTAMP
                      WHERE id = $2
                      AND stock >= $1
-                     RETURNING id`, [item.quantity, item.productId]
+                     RETURNING id`, [
+                        item.quantity,
+                        item.productId
+                    ]
                 );
 
                 if (resultado.rows.length === 0) {
@@ -183,20 +210,29 @@ const orderModel = {
 
             return order;
 
-        } catch (err) {
+        } catch (error) {
+
             await client.query('ROLLBACK');
-            throw err;
+            throw error;
 
         } finally {
+
             client.release();
         }
     },
 
     // Consultar pedido por ID.
     async getById(id, userId, isAdmin = false) {
-        let query = 'SELECT * FROM orders WHERE id = $1';
+
+        let query = `
+            SELECT ${CAMPOS_PEDIDO}
+            FROM orders
+            WHERE id = $1
+        `;
+
         const params = [id];
 
+        // El cliente solo puede consultar sus propios pedidos.
         if (!isAdmin) {
             query += ' AND user_id = $2';
             params.push(userId);
@@ -209,6 +245,7 @@ const orderModel = {
 
     // Consultar productos de un pedido.
     async getItems(orderId) {
+
         const result = await pool.query(
             `SELECT oi.id,
                     oi.product_id,
@@ -216,7 +253,8 @@ const orderModel = {
                     oi.quantity,
                     oi.unit_price
              FROM order_items oi
-             LEFT JOIN products p ON oi.product_id = p.id
+             LEFT JOIN products p
+                ON oi.product_id = p.id
              WHERE oi.order_id = $1`, [orderId]
         );
 
@@ -225,8 +263,10 @@ const orderModel = {
 
     // Consultar pedidos de un usuario.
     async getAllForUser(userId) {
+
         const result = await pool.query(
-            `SELECT * FROM orders
+            `SELECT ${CAMPOS_PEDIDO}
+             FROM orders
              WHERE user_id = $1
              ORDER BY created_at DESC`, [userId]
         );
@@ -234,39 +274,58 @@ const orderModel = {
         return result.rows;
     },
 
-    // Consultar todos los pedidos para administración.
+    // Consultar todos los pedidos para administracion.
+    // Incluir clientes registrados e invitados.
     async getAll() {
+
         const result = await pool.query(
-            `SELECT o.*,
-                    u.name AS user_name,
+            `SELECT o.id,
+                    o.user_id,
+                    o.status,
+                    o.total,
+                    o.discount,
+                    o.payment_method,
+                    o.created_at,
+                    o.stock_deducted,
+                    COALESCE(
+                        u.name,
+                        'Invitado demo'
+                    ) AS user_name,
                     u.email AS user_email
              FROM orders o
-             JOIN users u ON o.user_id = u.id
+             LEFT JOIN users u
+                ON o.user_id = u.id
              ORDER BY o.created_at DESC`
         );
 
         return result.rows;
     },
+
     // Actualizar estado del pedido y devolver stock.
     async updateStatus(id, status) {
+
         const client = await pool.connect();
 
         try {
             await client.query('BEGIN');
 
             const resultado = await client.query(
-                `SELECT * FROM orders
+                `SELECT ${CAMPOS_PEDIDO}
+                 FROM orders
                  WHERE id = $1
                  FOR UPDATE`, [id]
             );
 
             if (resultado.rows.length === 0) {
+
                 await client.query('ROLLBACK');
+
                 return null;
             }
 
             const order = resultado.rows[0];
 
+            // Un pedido cancelado no puede modificarse.
             if (order.status === 'cancelled') {
                 throw errorPedido(
                     'ORDER_ALREADY_CANCELLED',
@@ -274,6 +333,7 @@ const orderModel = {
                 );
             }
 
+            // Un pedido completado no puede reabrirse.
             if (
                 order.status === 'completed' &&
                 status !== 'completed'
@@ -289,6 +349,7 @@ const orderModel = {
                 status === 'cancelled' &&
                 order.stock_deducted === true
             ) {
+
                 const items = await client.query(
                     `SELECT product_id, quantity
                      FROM order_items
@@ -304,12 +365,16 @@ const orderModel = {
                 }
 
                 for (const item of items.rows) {
+
                     const producto = await client.query(
                         `UPDATE products
                          SET stock = stock + $1,
                              updated_at = CURRENT_TIMESTAMP
                          WHERE id = $2
-                         RETURNING id`, [item.quantity, item.product_id]
+                         RETURNING id`, [
+                            item.quantity,
+                            item.product_id
+                        ]
                     );
 
                     if (producto.rows.length === 0) {
@@ -320,16 +385,22 @@ const orderModel = {
                     }
                 }
             }
-            const stockDeducted = status === 'cancelled' ?
+
+            const stockDeducted =
+                status === 'cancelled' ?
                 false :
                 order.stock_deducted;
 
             const actualizado = await client.query(
                 `UPDATE orders
-     SET status = $1,
-         stock_deducted = $3
-     WHERE id = $2
-     RETURNING *`, [status, id, stockDeducted]
+                 SET status = $1,
+                     stock_deducted = $3
+                 WHERE id = $2
+                 RETURNING ${CAMPOS_PEDIDO}`, [
+                    status,
+                    id,
+                    stockDeducted
+                ]
             );
 
             await client.query('COMMIT');
@@ -337,12 +408,15 @@ const orderModel = {
             return actualizado.rows[0];
 
         } catch (error) {
+
             await client.query('ROLLBACK');
             throw error;
 
         } finally {
+
             client.release();
         }
     }
 };
+
 module.exports = orderModel;
