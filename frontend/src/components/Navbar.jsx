@@ -3,7 +3,13 @@ import { useAuth } from "../context/useAuth";
 import logoNovaMarket from "../assets/logo-novamarket.png";
 
 function Navbar() {
-  const { usuario, isAuthenticated, logout } = useAuth();
+  const {
+    usuario,
+    isAuthenticated,
+    isAdmin,
+    logout,
+  } = useAuth();
+
   const navigate = useNavigate();
 
   function cerrarSesion() {
@@ -33,7 +39,12 @@ function Navbar() {
 
           {isAuthenticated ? (
             <>
+              {isAdmin && (
+                <Link to="/admin">Administración</Link>
+              )}
+
               <span>Hola, {usuario.nombre}</span>
+
               <button type="button" onClick={cerrarSesion}>
                 Cerrar sesión
               </button>

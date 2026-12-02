@@ -1,8 +1,8 @@
-
 import { Routes, Route } from "react-router-dom";
 
 import Layout from "./components/Layout";
 import ScrollControls from "./components/ScrollControls";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import Home from "./pages/Home";
 import Productos from "./pages/Productos";
@@ -12,6 +12,8 @@ import Checkout from "./pages/Checkout";
 import ConfirmacionPedido from "./pages/ConfirmacionPedido";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Admin from "./pages/Admin";
+import AccesoDenegado from "./pages/AccesoDenegado";
 
 function App() {
   return (
@@ -29,6 +31,18 @@ function App() {
           />
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Register />} />
+          <Route
+            path="/acceso-denegado"
+            element={<AccesoDenegado />}
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute rol="admin">
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="*"
             element={<h2>Página no encontrada</h2>}

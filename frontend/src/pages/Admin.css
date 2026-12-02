@@ -1,0 +1,78 @@
+.admin-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 20px;
+    color: #17233b;
+}
+
+.admin-encabezado {
+    padding: 28px;
+    background: #eef3fc;
+    border: 1px solid #dbe5f3;
+    border-radius: 16px;
+    margin-bottom: 24px;
+}
+
+.admin-encabezado h1 {
+    margin: 14px 0;
+    color: #102447;
+}
+
+.admin-etiqueta {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #dbeafe;
+    color: #1e40af;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(min(240px, 100%), 1fr)
+    );
+    gap: 20px;
+}
+
+.admin-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.admin-card h2 {
+    font-size: 1.2rem;
+    color: #102447;
+}
+
+.admin-card p {
+    color: #475569;
+    line-height: 1.6;
+}
+
+.admin-card span {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1e40af;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 480px) {
+    .admin-page {
+        padding: 20px 12px;
+    }
+
+    .admin-encabezado {
+        padding: 20px;
+    }
+
+    .admin-encabezado h1 {
+        font-size: 1.5rem;
+    }
+}

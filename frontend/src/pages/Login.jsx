@@ -35,9 +35,9 @@ function Login() {
     setProcesando(true);
 
     try {
-      await login(email, password);
+      const usuario = await login(email, password);
       setPassword("");
-      navigate("/productos", { replace: true });
+      navigate(usuario.rol === "admin" ? "/admin" : "/productos", { replace: true });
     } catch (error) {
       setMensaje(
         error instanceof TypeError
