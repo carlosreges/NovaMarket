@@ -129,7 +129,7 @@ function Login() {
 
         <div className="login-card__pie">
           <p>¿Todavía no tenés una cuenta?</p>
-          <span>El registro estará disponible próximamente.</span>
+          <Link to="/registro">Crear una cuenta</Link>
           <Link to="/productos">Seguir explorando productos</Link>
         </div>
       </div>

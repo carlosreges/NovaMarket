@@ -11,6 +11,7 @@ import Carrito from "./pages/Carrito";
 import Checkout from "./pages/Checkout";
 import ConfirmacionPedido from "./pages/ConfirmacionPedido";
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
             element={<ConfirmacionPedido />}
           />
           <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Register />} />
           <Route
             path="*"
             element={<h2>Página no encontrada</h2>}
