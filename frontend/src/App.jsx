@@ -15,6 +15,7 @@ import ConfirmacionPedido from "./pages/ConfirmacionPedido";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
+import MisPedidos from "./pages/MisPedidos";
 import AdminPedidos from "./pages/AdminPedidos";
 import AdminProductos from "./pages/AdminProductos";
 import AccesoDenegado from "./pages/AccesoDenegado";
@@ -35,6 +36,14 @@ function App() {
             element={<ConfirmacionPedido />}
           />
           <Route path="/login" element={<Login />} />
+          <Route
+            path="/mis-pedidos"
+            element={
+              <ProtectedRoute rol="customer">
+                <MisPedidos />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/registro" element={<Register />} />
           <Route
             path="/acceso-denegado"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
   listarPedidosAdmin,
@@ -23,11 +23,56 @@ function AdminPedidos() {
   const { token } = useAuth();
 
   const [pedidos, setPedidos] = useState([]);
-  const [filtro, setFiltro] = useState("todos");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const filtroURL = searchParams.get("estado");
+
+  const filtro = [
+    "pending",
+    "completed",
+    "cancelled",
+  ].includes(filtroURL) ? filtroURL : "todos";
+
+  function setFiltro(valor) {
+    setSearchParams((anteriores) => {
+      const parametros = new URLSearchParams(anteriores);
+
+      if (valor === "todos") {
+        parametros.delete("estado");
+      } else {
+        parametros.set("estado", valor);
+      }
+
+      parametros.delete("pedido");
+
+      return parametros;
+    }, { replace: true });
+  }
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
-  const [pedidoDetalle, setPedidoDetalle] = useState(null);
+  const seleccionado = pedidos.find(
+    (pedido) =>
+      String(pedido.id) === searchParams.get("pedido")
+  );
+
+  const pedidoDetalle = seleccionado
+    ? seleccionado.id
+    : null;
+
+  function setPedidoDetalle(id) {
+    setSearchParams((anteriores) => {
+      const parametros = new URLSearchParams(anteriores);
+
+      if (id === null) {
+        parametros.delete("pedido");
+      } else {
+        parametros.set("pedido", String(id));
+      }
+
+      return parametros;
+    }, { replace: true });
+  }
   const [procesando, setProcesando] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [errorAccion, setErrorAccion] = useState("");
@@ -162,7 +207,7 @@ function AdminPedidos() {
         <p className="admin-error" role="alert">{errorAccion}</p>
       )}
 
-      {pedidoDetalle && (
+      {!cargando && !error && pedidoDetalle && (
         <PedidoDetalle
           key={pedidoDetalle}
           id={pedidoDetalle}
@@ -179,6 +224,7 @@ function AdminPedidos() {
 
             <select
               id="filtro-pedidos"
+              disabled={procesando}
               value={filtro}
               onChange={(e) => setFiltro(e.target.value)}
             >
@@ -250,6 +296,7 @@ function AdminPedidos() {
                         <button
                           type="button"
                           className="admin-boton-secundario"
+                          disabled={procesando || cargando}
                           onClick={() => {
                             setPedidoDetalle(pedido.id);
                             window.scrollTo({

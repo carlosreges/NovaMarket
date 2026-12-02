@@ -43,6 +43,10 @@ function Navbar() {
                 <Link to="/admin">Administración</Link>
               )}
 
+              {!isAdmin && (
+                <Link to="/mis-pedidos">Mis pedidos</Link>
+              )}
+
               <span>Hola, {usuario.nombre}</span>
 
               <button type="button" onClick={cerrarSesion}>

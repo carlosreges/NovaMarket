@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/useAuth";
-import { obtenerPedidoAdmin } from "../services/adminService";
+import { obtenerPedido } from "../services/pedidosService";
 
 const moneda = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -23,7 +23,7 @@ function PedidoDetalle({ id, onCerrar }) {
   useEffect(() => {
     const controller = new AbortController();
 
-    obtenerPedidoAdmin(token, id, controller.signal)
+    obtenerPedido(token, id, controller.signal)
       .then((datos) => {
         if (controller.signal.aborted) return;
 
