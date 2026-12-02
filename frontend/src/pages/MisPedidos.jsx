@@ -1,3 +1,4 @@
+import { formatearFechaArgentina } from "../utils/fechas";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
@@ -128,8 +129,7 @@ function MisPedidos() {
                       <tr key={pedido.id}>
                         <td>#{pedido.id}</td>
                         <td>
-                          {new Date(pedido.created_at)
-                            .toLocaleDateString("es-AR")}
+                          {formatearFechaArgentina(pedido.created_at)}
                         </td>
                         <td>
                           {moneda.format(Number(pedido.total))}

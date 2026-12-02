@@ -1,3 +1,4 @@
+import { formatearFechaArgentina } from "../utils/fechas";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
@@ -281,8 +282,7 @@ function AdminPedidos() {
                       <td>#{pedido.id}</td>
                       <td>{pedido.user_name || "Invitado"}</td>
                       <td>
-                        {new Date(pedido.created_at)
-                          .toLocaleString("es-AR")}
+                        {formatearFechaArgentina(pedido.created_at)}
                       </td>
                       <td>
                         {moneda.format(Number(pedido.total))}

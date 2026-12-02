@@ -1,3 +1,4 @@
+import { formatearFechaArgentina } from "../utils/fechas";
 
 import { Link, useLocation } from "react-router-dom";
 import "./ConfirmacionPedido.css";
@@ -49,7 +50,7 @@ function ConfirmacionPedido() {
     });
 
   const fechaFormateada = pedido.fecha
-    ? new Date(pedido.fecha).toLocaleString("es-AR")
+    ? formatearFechaArgentina(pedido.fecha)
     : "No disponible";
 
   const cancelado = pedido.status === "cancelled";
