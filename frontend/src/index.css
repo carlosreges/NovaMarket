@@ -1265,3 +1265,31 @@ header a:hover {
         height: 130px;
     }
 }
+/* Usuario autenticado - Navbar */
+header nav span {
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+header nav button {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+header nav button:hover {
+  background: #1d4ed8;
+}
+
+header nav button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
