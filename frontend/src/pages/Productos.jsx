@@ -17,7 +17,16 @@ import { adaptarProductos } from "../services/productosAdapter";
 const USAR_API = import.meta.env.VITE_USAR_API === "true";
 
 function Productos() {
-  const { agregarProducto } = useCart();
+  const {
+    agregarProducto,
+    cargando: carritoCargando,
+    procesando: carritoProcesando,
+    errorCarga,
+  } = useCart();
+
+  const carritoOcupado = Boolean(
+    carritoCargando || carritoProcesando || errorCarga
+  );
 
   // Leer la categoría seleccionada desde Home.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -193,6 +202,7 @@ function Productos() {
               key={producto.id}
               producto={producto}
               onAgregarCarrito={handleAgregarCarrito}
+              bloqueado={carritoOcupado}
             />
           ))}
         </div>

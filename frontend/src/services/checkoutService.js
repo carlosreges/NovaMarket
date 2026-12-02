@@ -64,3 +64,42 @@ export async function crearPedidoInvitado({
         })),
     };
 }
+export async function crearPedidoAutenticado(token) {
+  if (!token) {
+    throw new Error("Debes iniciar sesion.");
+  }
+
+  const respuesta = await apiRequest("/api/checkout", {
+    method: "POST",
+    token,
+    body: JSON.stringify({
+      payment_method: "simulado",
+    }),
+  });
+
+  const orden = respuesta.data && respuesta.data.order;
+
+  if (!respuesta.success || !orden || !orden.id) {
+    throw new Error("No se recibio una confirmacion valida.");
+  }
+
+  return {
+    id: orden.id,
+    fecha: orden.created_at,
+    status: orden.status,
+    total: Number(orden.total),
+    currency: "ARS",
+    demo: true,
+    origen: "backend",
+    autenticado: true,
+
+    items: (orden.items || []).map((item) => ({
+      product_id: item.product_id,
+      nombre: item.product_name || "Producto",
+      precio_unitario: Number(item.unit_price),
+      cantidad: Number(item.quantity),
+      subtotal:
+        Number(item.unit_price) * Number(item.quantity),
+    })),
+  };
+}

@@ -1,7 +1,7 @@
 
 import { Link } from "react-router-dom";
 
-function ProductCard({ producto, onAgregarCarrito }) {
+function ProductCard({ producto, onAgregarCarrito, bloqueado = false }) {
   const precio = Number(producto.precio);
   const disponible = Number(producto.stock) > 0;
 
@@ -59,7 +59,7 @@ function ProductCard({ producto, onAgregarCarrito }) {
 
         <button
           type="button"
-          disabled={!disponible}
+          disabled={!disponible || bloqueado}
           onClick={() => onAgregarCarrito?.(producto)}
           aria-label={`Agregar ${producto.nombre} al carrito`}
         >

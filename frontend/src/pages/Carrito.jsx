@@ -11,14 +11,24 @@ function Carrito() {
     actualizarCantidad,
     eliminarProducto,
     total,
+    carritoAutenticado,
+    cargando,
+    procesando,
+    errorCarga,
+    errorOperacion,
+    recargarCarrito,
   } = useCart();
+
+  const ocupado = Boolean(
+    cargando || procesando || errorCarga
+  );
 
   const vistaRegistrada = useRef(false);
 
   // Registrar una visita al carrito por montaje.
   // No volver a registrar por cambios de cantidad.
   useEffect(() => {
-    if (vistaRegistrada.current) return;
+    if (vistaRegistrada.current || cargando || errorCarga) return;
 
     vistaRegistrada.current = true;
 
@@ -32,7 +42,7 @@ function Carrito() {
       value: Number(total),
       currency: "ARS",
     });
-  }, [carrito, total]);
+  }, [carrito, total, cargando, errorCarga]);
 
   const formatoPrecio = (precio) =>
     Number(precio).toLocaleString("es-AR", {
@@ -44,7 +54,36 @@ function Carrito() {
     <section className="carrito">
       <h2>Mi carrito de compras</h2>
 
-      {carrito.length === 0 ? (
+      {carritoAutenticado && (
+        <p>Tu carrito se guarda en tu cuenta.</p>
+      )}
+
+      {cargando && (
+        <p role="status">Actualizando carrito...</p>
+      )}
+
+      {procesando && (
+        <p role="status">Guardando cambios...</p>
+      )}
+
+      {errorCarga && (
+        <div>
+          <p className="mensaje-error" role="alert">
+            {errorCarga}
+          </p>
+          <button type="button" onClick={recargarCarrito}>
+            Reintentar conexion
+          </button>
+        </div>
+      )}
+
+      {errorOperacion && (
+        <p className="mensaje-error" role="alert">
+          {errorOperacion}
+        </p>
+      )}
+
+      {(errorCarga || (cargando && carrito.length === 0)) ? null : carrito.length === 0 ? (
         <div className="carrito-vacio">
           <div
             className="carrito-vacio__icono"
@@ -108,7 +147,7 @@ function Carrito() {
                       <div className="cantidad-controles">
                         <button
                           type="button"
-                          disabled={cantidad <= 1}
+                          disabled={ocupado || cantidad <= 1}
                           aria-label={`Disminuir cantidad de ${item.nombre}`}
                           onClick={() =>
                             actualizarCantidad(
@@ -123,6 +162,8 @@ function Carrito() {
                         <input
                           id={`cantidad-${item.id}`}
                           type="number"
+                          disabled={ocupado}
+                          readOnly={Boolean(carritoAutenticado)}
                           min="1"
                           max={item.stock}
                           value={item.cantidad}
@@ -137,7 +178,7 @@ function Carrito() {
                         <button
                           type="button"
                           disabled={
-                            Number.isFinite(stock) &&
+                            ocupado || Number.isFinite(stock) &&
                             cantidad >= stock
                           }
                           aria-label={`Aumentar cantidad de ${item.nombre}`}
@@ -163,6 +204,7 @@ function Carrito() {
                     <button
                       type="button"
                       className="carrito-eliminar"
+                      disabled={ocupado}
                       onClick={() =>
                         eliminarProducto(item.id)
                       }
@@ -183,12 +225,22 @@ function Carrito() {
               <strong>{formatoPrecio(total)}</strong>
             </div>
 
-            <Link
-              to="/checkout"
-              className="carrito-boton"
-            >
-              Continuar al checkout
-            </Link>
+            {ocupado ? (
+              <button
+                type="button"
+                className="carrito-boton"
+                disabled
+              >
+                Actualizando carrito...
+              </button>
+            ) : (
+              <Link
+                to="/checkout"
+                className="carrito-boton"
+              >
+                Continuar al checkout
+              </Link>
+            )}
 
             <Link
               to="/productos"

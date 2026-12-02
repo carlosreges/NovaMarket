@@ -17,7 +17,16 @@ const USAR_API = import.meta.env.VITE_USAR_API === "true";
 
 function DetalleProducto() {
   const { id } = useParams();
-  const { agregarProducto } = useCart();
+  const {
+    agregarProducto,
+    cargando: carritoCargando,
+    procesando: carritoProcesando,
+    errorCarga,
+  } = useCart();
+
+  const carritoOcupado = Boolean(
+    carritoCargando || carritoProcesando || errorCarga
+  );
 
   const eventosRegistrados = useRef(new Set());
 
@@ -211,7 +220,7 @@ function DetalleProducto() {
           <button
             type="button"
             className="detalle-producto-boton"
-            disabled={!disponible}
+            disabled={!disponible || carritoOcupado}
             onClick={agregarAlCarrito}
             aria-label={`Agregar ${producto.nombre} al carrito`}
           >

@@ -9,6 +9,8 @@ import Productos from "./pages/Productos";
 import DetalleProducto from "./pages/DetalleProducto";
 import Carrito from "./pages/Carrito";
 import Checkout from "./pages/Checkout";
+import CheckoutAutenticado from "./pages/CheckoutAutenticado";
+import { useCart } from "./context/useCart";
 import ConfirmacionPedido from "./pages/ConfirmacionPedido";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -18,6 +20,7 @@ import AdminProductos from "./pages/AdminProductos";
 import AccesoDenegado from "./pages/AccesoDenegado";
 
 function App() {
+  const { carritoAutenticado } = useCart();
   return (
     <>
       <Routes>
@@ -26,7 +29,7 @@ function App() {
           <Route path="/productos" element={<Productos />} />
           <Route path="/productos/:id" element={<DetalleProducto />} />
           <Route path="/carrito" element={<Carrito />} />
-          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/checkout" element={carritoAutenticado ? <CheckoutAutenticado /> : <Checkout />} />
           <Route
             path="/confirmacion"
             element={<ConfirmacionPedido />}
