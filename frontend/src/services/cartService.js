@@ -1,4 +1,5 @@
 import { apiRequest } from "./api";
+import { datosImagenProducto } from "../utils/imagenesProductos";
 
 function adaptarItem(item) {
   return {
@@ -8,7 +9,8 @@ function adaptarItem(item) {
     precio: Number(item.price),
     stock: Number(item.stock),
     cantidad: Number(item.quantity),
-    imagen: "",
+    codigo: item.product_code || undefined,
+    ...datosImagenProducto(item.product_code, item.image_url),
   };
 }
 

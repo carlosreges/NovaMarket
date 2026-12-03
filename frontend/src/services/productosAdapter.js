@@ -1,3 +1,5 @@
+import { datosImagenProducto } from "../utils/imagenesProductos";
+
 export function adaptarProducto(producto, categorias = []) {
     const categoriaEncontrada = categorias.find(
         (categoria) =>
@@ -17,7 +19,8 @@ export function adaptarProducto(producto, categorias = []) {
         categoriaId: producto.category_id,
         precio: Number(producto.price),
         stock: Number(producto.stock),
-        imagen: producto.image_url || "",
+        codigo: producto.code || undefined,
+        ...datosImagenProducto(producto.code, producto.image_url),
         color: producto.color || "",
         marca: producto.brand || "",
     };

@@ -787,17 +787,95 @@ header a:hover {
 
 @media (max-width: 768px) {
     .carrito {
-        padding: 24px 16px;
-    }
-    .carrito-contenido {
-        grid-template-columns: 1fr;
-    }
-    .carrito-item {
-        flex-direction: column;
-    }
-    .carrito-imagen {
         width: 100%;
-        height: 180px;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 24px 12px;
+    }
+
+    .carrito h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    .carrito-contenido {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .carrito-productos,
+    .carrito-item,
+    .carrito-resumen,
+    .carrito-vacio {
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .carrito-item {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .carrito-imagen {
+        width: 88px;
+        height: 88px;
+        flex-shrink: 0;
+        object-fit: contain;
+    }
+
+    .carrito-item-info {
+        flex: 1 1 160px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .carrito-item h3 {
+        font-size: 16px;
+        margin: 0 0 8px;
+    }
+
+    .carrito-cantidad {
+        margin: 12px 0;
+    }
+
+    .cantidad-controles {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .cantidad-controles button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .cantidad-controles input {
+        width: 54px;
+        height: 44px;
+        box-sizing: border-box;
+    }
+
+    .carrito-resumen,
+    .carrito-vacio {
+        padding: 16px;
+    }
+
+    .carrito-total {
+        font-size: 18px;
+        flex-wrap: wrap;
+    }
+
+    .carrito-boton {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px 10px;
+        font-size: 14px;
+    }
+
+    .carrito-eliminar {
+        min-height: 44px;
     }
 }
 

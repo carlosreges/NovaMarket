@@ -1,3 +1,5 @@
+import { datosImagenProducto } from "../utils/imagenesProductos";
+
 export const productosDemo = [{
         id: 1,
         codigo: "C_01",
@@ -258,4 +260,7 @@ export const productosDemo = [{
         marca: "Kingston",
         color: "Negro",
     },
-];
+].map(producto => ({
+    ...producto,
+    ...datosImagenProducto(producto.codigo, producto.imagen),
+}));
