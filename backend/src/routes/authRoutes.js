@@ -1,5 +1,28 @@
 const express = require("express");
 const router = express.Router();
+const { rateLimit } = require("express-rate-limit");
+
+const limitarLogin = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Demasiados intentos de acceso. Intenta nuevamente en unos minutos."
+    }
+});
+
+const limitarRegistro = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Demasiadas solicitudes de registro. Intenta nuevamente mas tarde."
+    }
+});
 
 const {
     body,
@@ -34,7 +57,7 @@ function validarSolicitud(req, res, next) {
 
 // Registro de usuarios.
 router.post(
-    "/register", [
+    "/register", limitarRegistro, [
         body("name")
         .isString()
         .bail()
@@ -96,7 +119,7 @@ router.post(
 
 // Inicio de sesión.
 router.post(
-    "/login", [
+    "/login", limitarLogin, [
         body("email")
         .isString()
         .bail()
