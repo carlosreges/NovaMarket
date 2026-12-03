@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
-import logoNovaMarket from "../assets/logo-novamarket.png";
+import logoNovaMarket from "../assets/logo-novamarket.webp";
 
 function Navbar() {
   const {
@@ -26,8 +26,13 @@ function Navbar() {
             alt="NovaMarket"
             style={{
               width: "180px",
+              maxWidth: "100%",
               height: "auto",
               display: "block",
+              backgroundColor: "#ffffff",
+              padding: "8px 12px",
+              borderRadius: "12px",
+              boxSizing: "border-box",
             }}
           />
         </Link>

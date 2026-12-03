@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import banner1 from "../assets/banners/banner-1.png";
-import banner2 from "../assets/banners/banner-2.png";
-import banner3 from "../assets/banners/banner-3.png";
+import banner1 from "../assets/banners/banner-1.webp";
+import banner2 from "../assets/banners/banner-2.webp";
+import banner3 from "../assets/banners/banner-3.webp";
 
 import "./HeroCarousel.css";
 
