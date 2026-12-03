@@ -26,7 +26,7 @@ base de datos, diseño UX/UI, análisis de datos y marketing.
 | Frontend DEMO | Validado localmente |
 | Aplicación Full Stack | Validada localmente |
 | Base de datos PostgreSQL | Conectada en QA |
-| Despliegue Frontend | Pendiente |
+| Despliegue Frontend DEMO | Publicado en Vercel |
 | Despliegue Backend | Pendiente |
 
 Rama de integración: `integration/novamarket-qa`.
@@ -343,7 +343,9 @@ coordinarse con el equipo de análisis de datos.
 - Variable: VITE_USAR_API=false.
 - Directorio de salida: dist.
 
-El enlace se incorporará después de validar la publicación.
+**Demo disponible:** [Abrir NovaMarket](https://novamarket-2602-demo.vercel.app)
+
+Publicada el 3 de diciembre de 2026.
 
 ### Entorno Full Stack
 
@@ -358,7 +360,7 @@ No se procesan pagos reales.
 
 ## Próximos pasos
 
-- Publicación y validación de la DEMO.
+- Publicación de la DEMO completada.
 - Despliegue seguro del entorno Full Stack.
 - Validación del proxy remoto.
 - Preparación segura del checkout de invitados remoto.
