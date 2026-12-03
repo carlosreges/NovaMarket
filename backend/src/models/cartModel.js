@@ -139,6 +139,8 @@ const cartModel = {
                     ci.id,
                     ci.product_id,
                     p.name AS product_name,
+                    p.code AS product_code,
+                    p.image_url,
                     p.price,
                     p.stock,
                     ci.quantity
