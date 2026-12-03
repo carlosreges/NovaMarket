@@ -7,6 +7,18 @@ dotenv.config();
 
 const app = express();
 
+// Configuracion explicita del proxy de alojamiento.
+const proxyHops = process.env.TRUST_PROXY_HOPS ?? '0';
+
+if (
+    !/^\d+$/.test(proxyHops) ||
+    !Number.isSafeInteger(Number(proxyHops))
+) {
+    throw new Error('TRUST_PROXY_HOPS invalido');
+}
+
+app.set('trust proxy', Number(proxyHops));
+
 // Middlewares de seguridad y parsing
 app.use(helmet());
 app.use(cors({
