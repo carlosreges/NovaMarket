@@ -322,3 +322,182 @@
 .admin-detalle-pedido .admin-tabla {
     min-width: 520px;
 }
+
+
+/* Detalle responsive de pedidos */
+
+.pedido-productos-movil {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .admin-detalle-pedido {
+        padding: 14px;
+        min-width: 0;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-detalle-pedido .admin-herramientas {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .admin-detalle-pedido .admin-boton-secundario {
+        width: 100%;
+    }
+
+    .admin-detalle-pedido .pedido-tabla-escritorio {
+        display: none;
+    }
+
+    .pedido-productos-movil {
+        display: grid;
+        gap: 12px;
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+
+    .pedido-productos-movil li {
+        padding: 14px;
+        background: #f8fafc;
+        border: 1px solid #dbe5f3;
+        border-radius: 12px;
+        min-width: 0;
+    }
+
+    .pedido-productos-movil h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        color: #102447;
+    }
+
+    .pedido-productos-movil dl {
+        margin: 0;
+    }
+
+    .pedido-productos-movil dl div {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 0;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .pedido-productos-movil dt {
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .pedido-productos-movil dd {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #102447;
+    }
+
+    .admin-detalle-pedido .admin-total-pedido {
+        background: #eef3fc;
+        padding: 14px;
+        border-radius: 10px;
+        text-align: left;
+        font-size: 18px;
+    }
+}
+
+
+/* Listado administrativo responsive */
+
+.admin-pedidos-movil {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .admin-pedidos-listado {
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 16px;
+    }
+
+    .admin-pedidos-listado .admin-pedidos-escritorio {
+        display: none;
+    }
+
+    .admin-pedidos-movil {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 0;
+        margin: 20px 0;
+        list-style: none;
+    }
+
+    .admin-pedidos-movil li {
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid #dbe5f3;
+        border-radius: 12px;
+        background: #f8fafc;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-pedido-cabecera {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .admin-pedido-cabecera h3 {
+        margin: 0;
+        font-size: 16px;
+        color: #102447;
+    }
+
+    .admin-pedidos-movil .pedido-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .admin-pedidos-movil .pedido-completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .admin-pedidos-movil .pedido-cancelled {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .admin-pedidos-movil p {
+        margin: 8px 0;
+    }
+
+    .admin-pedidos-movil .admin-pedido-importe {
+        color: #102447;
+        font-weight: 700;
+    }
+
+    .admin-pedido-acciones {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .admin-pedido-acciones button {
+        width: 100%;
+        min-height: 44px;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .admin-pedido-acciones button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}

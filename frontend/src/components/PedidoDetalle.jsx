@@ -72,7 +72,36 @@ function PedidoDetalle({ id, onCerrar }) {
             {pedido.payment_method}
           </p>
 
-          <div className="admin-tabla-contenedor">
+          <ul className="pedido-productos-movil" aria-label="Productos del pedido">
+            {(pedido.items || []).map((item, indice) => (
+              <li key={item.id || indice}>
+                <h3>
+                  {item.product_name || item.name || "Producto #" + item.product_id}
+                </h3>
+
+                <dl>
+                  <div>
+                    <dt>Cantidad</dt>
+                    <dd>{item.quantity}</dd>
+                  </div>
+                  <div>
+                    <dt>Precio unitario</dt>
+                    <dd>{moneda.format(Number(item.unit_price))}</dd>
+                  </div>
+                  <div>
+                    <dt>Subtotal</dt>
+                    <dd>
+                      {moneda.format(
+                        Number(item.unit_price) * Number(item.quantity)
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          <div className="admin-tabla-contenedor pedido-tabla-escritorio">
             <table className="admin-tabla">
               <thead>
                 <tr>

@@ -176,6 +176,53 @@ function AdminPedidos() {
     (pedido) => filtro === "todos" || pedido.status === filtro
   );
 
+  function accionesPedido(pedido) {
+    return (
+      <>
+                        <button
+                          type="button"
+                          className="admin-boton-secundario"
+                          disabled={procesando || cargando}
+                          onClick={() => {
+                            setPedidoDetalle(pedido.id);
+                            window.scrollTo({
+                              top: 0,
+                              behavior: "smooth",
+                            });
+                          }}
+                        >
+                          Ver detalle
+                        </button>
+
+                        {pedido.status === "pending" && (
+                          <>
+                            <button
+                              type="button"
+                              className="admin-boton-reactivar"
+                              disabled={procesando || cargando}
+                              onClick={() =>
+                                cambiarEstado(pedido, "completed")
+                              }
+                            >
+                              Completar
+                            </button>
+
+                            <button
+                              type="button"
+                              className="admin-boton-desactivar"
+                              disabled={procesando || cargando}
+                              onClick={() =>
+                                cambiarEstado(pedido, "cancelled")
+                              }
+                            >
+                              Cancelar
+                            </button>
+                          </>
+                        )}
+      </>
+    );
+  }
+
   return (
     <section className="admin-page">
       <div className="admin-encabezado">
@@ -216,7 +263,7 @@ function AdminPedidos() {
         />
       )}
 
-      <div className="admin-card">
+      <div className="admin-card admin-pedidos-listado">
         <div className="admin-herramientas">
           <div className="admin-buscador">
             <label htmlFor="filtro-pedidos">
@@ -258,8 +305,35 @@ function AdminPedidos() {
           <>
             <p>{filtrados.length} pedidos encontrados</p>
 
+            <ul className="admin-pedidos-movil" aria-label="Listado de pedidos">
+              {filtrados.map((pedido) => (
+                <li key={pedido.id}>
+                  <div className="admin-pedido-cabecera">
+                    <h3>Pedido #{pedido.id}</h3>
+                    <span className={"pedido-" + pedido.status}>
+                      {estados[pedido.status] || pedido.status}
+                    </span>
+                  </div>
+
+                  <p>
+                    Cliente: {pedido.user_name || "Invitado"}
+                  </p>
+
+                  <p>{formatearFechaArgentina(pedido.created_at)}</p>
+
+                  <p className="admin-pedido-importe">
+                    Total: {moneda.format(Number(pedido.total))}
+                  </p>
+
+                  <div className="admin-pedido-acciones">
+                    {accionesPedido(pedido)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
             <div
-              className="admin-tabla-contenedor"
+              className="admin-tabla-contenedor admin-pedidos-escritorio"
               role="region"
               aria-label="Listado de pedidos"
               tabIndex={0}
@@ -292,47 +366,7 @@ function AdminPedidos() {
                           {estados[pedido.status] || pedido.status}
                         </span>
                       </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="admin-boton-secundario"
-                          disabled={procesando || cargando}
-                          onClick={() => {
-                            setPedidoDetalle(pedido.id);
-                            window.scrollTo({
-                              top: 0,
-                              behavior: "smooth",
-                            });
-                          }}
-                        >
-                          Ver detalle
-                        </button>
-
-                        {pedido.status === "pending" && (
-                          <>
-                            <button
-                              type="button"
-                              className="admin-boton-reactivar"
-                              disabled={procesando || cargando}
-                              onClick={() =>
-                                cambiarEstado(pedido, "completed")
-                              }
-                            >
-                              Completar
-                            </button>
-
-                            <button
-                              type="button"
-                              className="admin-boton-desactivar"
-                              disabled={procesando || cargando}
-                              onClick={() =>
-                                cambiarEstado(pedido, "cancelled")
-                              }
-                            >
-                              Cancelar
-                            </button>
-                          </>
-                        )}
+                      <td>{accionesPedido(pedido)}
                       </td>
                     </tr>
                   ))}
