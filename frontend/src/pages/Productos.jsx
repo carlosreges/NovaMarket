@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import ProductCard from "../components/ProductCard";
@@ -12,6 +12,7 @@ import {
 } from "../services/productosService";
 
 import { adaptarProductos } from "../services/productosAdapter";
+import { registrarEvento } from "../services/trackingService";
 
 // API desactivada hasta que Backend esté disponible.
 const USAR_API = import.meta.env.VITE_USAR_API === "true";
@@ -49,6 +50,7 @@ function Productos() {
 
   const [cargando, setCargando] = useState(USAR_API);
   const [error, setError] = useState("");
+  const vistaCatalogoRegistrada = useRef(false);
 
   // Cargar catálogo real cuando Backend esté disponible.
   useEffect(() => {
@@ -106,8 +108,39 @@ function Productos() {
     };
   }, []);
 
+  // Registrar una vista por entrada al catalogo.
+  useEffect(() => {
+    if (cargando || error || vistaCatalogoRegistrada.current) {
+      return;
+    }
+
+    vistaCatalogoRegistrada.current = true;
+
+    const parametros = {
+      list_name: "Catalogo general",
+    };
+
+    if (categoria !== "Todas" && categorias.includes(categoria)) {
+      parametros.item_category = categoria;
+    }
+
+    registrarEvento("view_item_list", parametros);
+  }, [cargando, error, categoria, categorias]);
+
   // Cambiar la categoría y actualizar la URL.
   const cambiarCategoria = (nuevaCategoria) => {
+    if (nuevaCategoria === categoria) return;
+
+    if (
+      nuevaCategoria !== "Todas" &&
+      categorias.includes(nuevaCategoria)
+    ) {
+      registrarEvento("filter_applied", {
+        filter_type: "categoria",
+        filter_value: nuevaCategoria,
+      });
+    }
+
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
 
