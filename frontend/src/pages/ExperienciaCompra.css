@@ -1,0 +1,161 @@
+/* Historial de compras del cliente */
+.mis-pedidos {
+  max-width: 1000px;
+  margin: 28px auto;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.mis-pedidos h1 {
+  color: #102447;
+  margin-bottom: 16px;
+}
+
+.mis-pedidos-lista {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(280px, 100%), 1fr)
+  );
+  gap: 18px;
+  padding: 0;
+  margin: 24px 0;
+  list-style: none;
+}
+
+.mis-pedidos-item {
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #dbe5f3;
+  border-radius: 14px;
+  min-width: 0;
+}
+
+.mis-pedidos-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mis-pedidos-cabecera h2 {
+  margin: 0;
+}
+
+.mis-pedidos .mis-pedidos-estado {
+  font-weight: 600;
+  border-radius: 20px;
+}
+
+.mis-pedidos .pedido-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.mis-pedidos .pedido-completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.mis-pedidos .pedido-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.mis-pedidos .mis-pedidos-total {
+  color: #102447;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.mis-pedidos-item button {
+  width: 100%;
+}
+
+.mis-pedidos .admin-detalle-pedido {
+  margin-top: 24px;
+}
+
+/* Checkout de clientes registrados */
+.checkout.checkout-autenticado {
+  max-width: 780px;
+  margin: 28px auto;
+  padding: 28px;
+  box-sizing: border-box;
+  min-width: 0;
+  background: white;
+  border: 1px solid #dbe5f3;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.checkout-autenticado h2,
+.checkout-autenticado h3 {
+  color: #102447;
+}
+
+.checkout-autenticado .checkout-cuenta,
+.checkout-autenticado .checkout-producto {
+  background: #f8fafc;
+  border: 1px solid #dbe5f3;
+  padding: 18px;
+  border-radius: 12px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+
+.checkout-autenticado .checkout-total {
+  padding: 18px;
+  background: #eef3fc;
+  border-radius: 12px;
+  text-align: right;
+}
+
+.checkout-autenticado .checkout-confirmar {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkout-autenticado .checkout-confirmar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.checkout-autenticado .checkout-volver {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  padding: 12px;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.mis-pedidos :focus-visible,
+.checkout-autenticado :focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .mis-pedidos,
+  .checkout.checkout-autenticado {
+    margin: 16px 12px;
+    padding: 16px;
+  }
+
+  .mis-pedidos-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-autenticado .checkout-total {
+    text-align: left;
+  }
+}

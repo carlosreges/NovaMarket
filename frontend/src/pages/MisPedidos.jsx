@@ -5,6 +5,7 @@ import { useAuth } from "../context/useAuth";
 import { listarMisPedidos } from "../services/pedidosService";
 import PedidoDetalle from "../components/PedidoDetalle";
 import "./Admin.css";
+import "./ExperienciaCompra.css";
 
 const moneda = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -76,7 +77,7 @@ function MisPedidos() {
   }
 
   return (
-    <section className="admin-card">
+    <section className="admin-card mis-pedidos">
       <h1>Mis pedidos</h1>
 
       <p>Hola, {usuario.nombre}.</p>
@@ -112,47 +113,40 @@ function MisPedidos() {
             <>
               <p>Pedidos registrados: {pedidos.length}</p>
 
-              <div className="admin-tabla-contenedor">
-                <table className="admin-tabla">
-                  <thead>
-                    <tr>
-                      <th scope="col">Pedido</th>
-                      <th scope="col">Fecha</th>
-                      <th scope="col">Total</th>
-                      <th scope="col">Estado</th>
-                      <th scope="col">Detalle</th>
-                    </tr>
-                  </thead>
 
-                  <tbody>
-                    {pedidos.map((pedido) => (
-                      <tr key={pedido.id}>
-                        <td>#{pedido.id}</td>
-                        <td>
-                          {formatearFechaArgentina(pedido.created_at)}
-                        </td>
-                        <td>
-                          {moneda.format(Number(pedido.total))}
-                        </td>
-                        <td>
-                          {estados[pedido.status] || pedido.status}
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="admin-boton-secundario"
-                            onClick={() =>
-                              setPedidoSeleccionado(pedido.id)
-                            }
-                          >
-                            Ver detalle
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="mis-pedidos-lista">
+                {pedidos.map((pedido) => (
+                  <li key={pedido.id} className="mis-pedidos-item">
+                    <div className="mis-pedidos-cabecera">
+                      <h2>Pedido #{pedido.id}</h2>
+
+                      <span className={
+                        "mis-pedidos-estado pedido-" + pedido.status
+                      }>
+                        {estados[pedido.status] || pedido.status}
+                      </span>
+                    </div>
+
+                    <p>
+                      {formatearFechaArgentina(pedido.created_at)}
+                    </p>
+
+                    <p className="mis-pedidos-total">
+                      Total: {moneda.format(Number(pedido.total))}
+                    </p>
+
+                    <button
+                      type="button"
+                      className="admin-boton-secundario"
+                      onClick={() =>
+                        setPedidoSeleccionado(pedido.id)
+                      }
+                    >
+                      Ver detalle
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </>
           )}
 

@@ -4,6 +4,7 @@ import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
 import { crearPedidoAutenticado } from "../services/checkoutService";
 import { registrarEvento } from "../services/trackingService";
+import "./ExperienciaCompra.css";
 
 const moneda = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -99,15 +100,16 @@ function CheckoutAutenticado() {
   }
 
   return (
-    <section className="checkout">
+    <section className="checkout checkout-autenticado">
       <h2>Finalizar mi compra</h2>
 
       <p>Esta compra es simulada. No se realizará ningún cobro real.</p>
 
-      <h3>Datos de tu cuenta</h3>
-
-      <p><strong>Cliente:</strong> {usuario.nombre}</p>
-      <p><strong>Correo:</strong> {usuario.email}</p>
+      <div className="checkout-cuenta">
+        <h3>Datos de tu cuenta</h3>
+        <p><strong>Cliente:</strong> {usuario.nombre}</p>
+        <p><strong>Correo:</strong> {usuario.email}</p>
+      </div>
 
       {cargando && (
         <p role="status">Consultando tu carrito...</p>
@@ -134,7 +136,7 @@ function CheckoutAutenticado() {
               <h3>Resumen del pedido</h3>
 
               {carrito.map((producto) => (
-                <article key={producto.id}>
+                <article className="checkout-producto" key={producto.id}>
                   <p>{producto.nombre}</p>
                   <p>Cantidad: {producto.cantidad}</p>
                   <p>
@@ -145,7 +147,7 @@ function CheckoutAutenticado() {
                 </article>
               ))}
 
-              <h3>Total estimado: {moneda.format(total)}</h3>
+              <h3 className="checkout-total">Total estimado: {moneda.format(total)}</h3>
 
               <p>
                 El Backend verificará los precios y el stock
@@ -160,6 +162,7 @@ function CheckoutAutenticado() {
 
               <button
                 type="button"
+                className="checkout-confirmar"
                 onClick={confirmarPedido}
                 disabled={
                   procesando ||
@@ -192,7 +195,7 @@ function CheckoutAutenticado() {
       )}
 
       {!procesando && (
-        <Link to="/carrito">Volver al carrito</Link>
+        <Link className="checkout-volver" to="/carrito">Volver al carrito</Link>
       )}
     </section>
   );
