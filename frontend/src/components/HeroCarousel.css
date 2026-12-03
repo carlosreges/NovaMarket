@@ -96,6 +96,8 @@
 
 @media (max-width: 600px) {
     .hero-carousel__contenido {
+        height: auto;
+        aspect-ratio: 1774 / 887;
         border-radius: 10px;
     }
     .hero-carousel__flecha {
@@ -115,4 +117,25 @@
     .hero-carousel__slide {
         transition: none;
     }
+}
+.hero-carousel__controles {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.hero-carousel__pausa {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #14213d;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.hero-carousel__pausa:focus-visible {
+    outline: 3px solid #1769e0;
+    outline-offset: 3px;
 }

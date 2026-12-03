@@ -16,14 +16,19 @@ const banners = [
 
 function HeroCarousel() {
   const [activo, setActivo] = useState(0);
+  const [pausado, setPausado] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   useEffect(() => {
+    if (pausado) return;
+
     const intervalo = setInterval(() => {
       setActivo((anterior) => (anterior + 1) % banners.length);
     }, 5000);
 
     return () => clearInterval(intervalo);
-  }, [activo]);
+  }, [activo, pausado]);
 
   const anterior = () => {
     setActivo((actual) => (actual - 1 + banners.length) % banners.length);
@@ -74,6 +79,16 @@ function HeroCarousel() {
           aria-label="Siguiente banner"
         >
           &#10095;
+        </button>
+      </div>
+
+      <div className="hero-carousel__controles">
+        <button
+          type="button"
+          className="hero-carousel__pausa"
+          onClick={() => setPausado(valor => !valor)}
+        >
+          {pausado ? "Reproducir carrusel" : "Pausar carrusel"}
         </button>
       </div>
 
