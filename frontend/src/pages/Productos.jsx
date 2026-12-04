@@ -301,7 +301,7 @@ function Productos() {
 
   return (
     <section className="productos">
-      <h2>Catálogo de productos</h2>
+      <h1>Catálogo de productos</h1>
 
       <p>
         Explorá productos para trabajar, estudiar y disfrutar.

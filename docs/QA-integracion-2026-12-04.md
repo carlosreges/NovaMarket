@@ -76,3 +76,19 @@ Se recomienda monitorear si vuelve a ocurrir.
 - Validación de eventos de analítica.
 - Pruebas finales de regresión.
 - Despliegue posterior a la validación del equipo.
+
+## Prueba adicional posterior a los ajustes semánticos
+
+- Pedido de prueba: #19.
+- Producto: Gabinete ViewSonic (C_02).
+- Cantidad: 1 unidad.
+- Total: $84.745 ARS.
+- Registro del pedido: correcto.
+- Cancelación desde Administración: correcta.
+- Stock posterior a la cancelación: 20 unidades.
+- Estado final del pedido: cancelado.
+- Sin cobros reales.
+
+El pedido permanece registrado en el historial de QA.
+La prueba se realizó después de la ronda inicial
+de integración documentada anteriormente.

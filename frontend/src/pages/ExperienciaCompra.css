@@ -89,8 +89,8 @@
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
-.checkout-autenticado h2,
-.checkout-autenticado h3 {
+.checkout-autenticado h1,
+.checkout-autenticado h2 {
   color: #102447;
 }
 

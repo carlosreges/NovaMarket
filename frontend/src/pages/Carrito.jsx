@@ -52,7 +52,7 @@ function Carrito() {
 
   return (
     <section className="carrito">
-      <h2>Mi carrito de compras</h2>
+      <h1>Mi carrito de compras</h1>
 
       {carritoAutenticado && (
         <p>Tu carrito se guarda en tu cuenta.</p>
@@ -92,7 +92,7 @@ function Carrito() {
             🛒
           </div>
 
-          <h3>Tu carrito está vacío</h3>
+          <h2>Tu carrito está vacío</h2>
 
           <p>
             Todavía no agregaste productos.
@@ -133,7 +133,7 @@ function Carrito() {
                   )}
 
                   <div className="carrito-item-info">
-                    <h3>{item.nombre}</h3>
+                    <h2>{item.nombre}</h2>
 
                     <p>
                       Precio: {formatoPrecio(item.precio)}
@@ -218,7 +218,7 @@ function Carrito() {
           </div>
 
           <aside className="carrito-resumen">
-            <h3>Resumen de compra</h3>
+            <h2>Resumen de compra</h2>
 
             <div className="carrito-total">
               <span>Total</span>

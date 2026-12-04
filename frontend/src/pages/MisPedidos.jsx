@@ -106,7 +106,7 @@ function MisPedidos() {
         <>
           {pedidos.length === 0 ? (
             <div>
-              <h3>Todavía no realizaste compras.</h3>
+              <h2 className="mis-pedidos-vacio-titulo">Todavía no realizaste compras.</h2>
               <Link to="/productos">Explorar catálogo</Link>
             </div>
           ) : (

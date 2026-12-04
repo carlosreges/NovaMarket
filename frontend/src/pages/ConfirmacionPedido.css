@@ -43,7 +43,7 @@
     font-weight: 600;
 }
 
-.confirmacion-card h2 {
+.confirmacion-card > h1 {
     margin: 0 0 0.75rem;
     font-size: 2rem;
     line-height: 1.2;
@@ -115,7 +115,8 @@
     margin-bottom: 1.75rem;
 }
 
-.confirmacion-productos h3 {
+.confirmacion-productos h2 {
+    font-size: 1.17em;
     margin-bottom: 0.9rem;
     color: #0f172a;
 }
@@ -188,7 +189,7 @@
     .confirmacion-card {
         padding: 1.25rem;
     }
-    .confirmacion-card h2 {
+    .confirmacion-card > h1 {
         font-size: 1.6rem;
     }
     .confirmacion-fila,

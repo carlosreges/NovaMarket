@@ -231,7 +231,7 @@ function Checkout() {
 
   return (
     <section className="checkout">
-      <h2>Checkout como invitado</h2>
+      <h1>Checkout como invitado</h1>
 
       <p>
         Esta compra es simulada. No se realizará
@@ -248,7 +248,7 @@ function Checkout() {
         </div>
       ) : (
         <>
-          <h3>Paso 1 — Resumen del pedido</h3>
+          <h2>Paso 1 — Resumen del pedido</h2>
 
           {carrito.map((producto) => (
             <article key={producto.id}>
@@ -266,9 +266,9 @@ function Checkout() {
             </article>
           ))}
 
-          <h3>
+          <h2>
             Total estimado: {formatoPrecio(total)}
-          </h3>
+          </h2>
 
           <p>
             Los precios y el stock deberán ser
@@ -276,7 +276,7 @@ function Checkout() {
             realizar pedidos reales.
           </p>
 
-          <h3>Paso 2 — Datos del cliente</h3>
+          <h2>Paso 2 — Datos del cliente</h2>
 
           <p>
             Utilizá datos ficticios para esta demostración.
@@ -393,7 +393,7 @@ function Checkout() {
 
           {datosValidados && (
             <div className="checkout-confirmacion">
-              <h3>Paso 3 — Confirmar pedido</h3>
+              <h2>Paso 3 — Confirmar pedido</h2>
 
               <p role="status">
                 Datos validados correctamente.

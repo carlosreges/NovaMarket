@@ -13,7 +13,7 @@ function ConfirmacionPedido() {
         <div className="confirmacion-card confirmacion-card--empty">
           <div className="confirmacion-icono">ℹ️</div>
 
-          <h2>Confirmación de pedido</h2>
+          <h1>Confirmación de pedido</h1>
 
           <p className="confirmacion-descripcion">
             Todavía no hay ningún pedido confirmado para mostrar.
@@ -69,11 +69,11 @@ function ConfirmacionPedido() {
             : "Pedido simulado registrado"}
         </p>
 
-        <h2>
+        <h1>
           {cancelado
             ? "Pedido cancelado"
             : "¡Pedido simulado confirmado!"}
-        </h2>
+        </h1>
 
         <p className="confirmacion-descripcion">
           {cancelado
@@ -140,7 +140,7 @@ function ConfirmacionPedido() {
         {Array.isArray(pedido.items) &&
           pedido.items.length > 0 && (
             <div className="confirmacion-productos">
-              <h3>Resumen de productos</h3>
+              <h2>Resumen de productos</h2>
 
               <ul>
                 {pedido.items.map((item) => (

@@ -101,12 +101,12 @@ function CheckoutAutenticado() {
 
   return (
     <section className="checkout checkout-autenticado">
-      <h2>Finalizar mi compra</h2>
+      <h1>Finalizar mi compra</h1>
 
       <p>Esta compra es simulada. No se realizará ningún cobro real.</p>
 
       <div className="checkout-cuenta">
-        <h3>Datos de tu cuenta</h3>
+        <h2>Datos de tu cuenta</h2>
         <p><strong>Cliente:</strong> {usuario.nombre}</p>
         <p><strong>Correo:</strong> {usuario.email}</p>
       </div>
@@ -133,7 +133,7 @@ function CheckoutAutenticado() {
             <p>Tu carrito está vacío.</p>
           ) : (
             <>
-              <h3>Resumen del pedido</h3>
+              <h2>Resumen del pedido</h2>
 
               {carrito.map((producto) => (
                 <article className="checkout-producto" key={producto.id}>
@@ -147,7 +147,7 @@ function CheckoutAutenticado() {
                 </article>
               ))}
 
-              <h3 className="checkout-total">Total estimado: {moneda.format(total)}</h3>
+              <h2 className="checkout-total">Total estimado: {moneda.format(total)}</h2>
 
               <p>
                 El Backend verificará los precios y el stock

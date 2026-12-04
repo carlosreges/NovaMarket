@@ -28,7 +28,7 @@ function ProductCard({ producto, onAgregarCarrito, bloqueado = false }) {
       </div>
 
       <div className="product-card__informacion">
-        <h3>{producto.nombre}</h3>
+        <h2>{producto.nombre}</h2>
 
         {producto.descripcion && (
           <p>{producto.descripcion}</p>
