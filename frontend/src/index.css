@@ -1371,3 +1371,68 @@ header nav button:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
+
+
+/* Buscador global del encabezado */
+
+header nav.navbar-principal {
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.navbar-principal > a {
+    flex-shrink: 0;
+}
+
+.navbar-principal .navbar-buscador {
+    display: flex;
+    align-items: center;
+    flex: 1 1 280px;
+    gap: 8px;
+    min-width: 0;
+    max-width: 520px;
+}
+
+.navbar-buscador input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd8eb;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #303846;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.navbar-buscador input:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.navbar-buscador button {
+    flex-shrink: 0;
+}
+
+.navbar-principal .navbar-enlaces {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+@media (max-width: 1024px) {
+    .navbar-principal .navbar-enlaces {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar-principal .navbar-buscador {
+        flex: none;
+        width: 100%;
+        max-width: 100%;
+    }
+}

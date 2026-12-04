@@ -38,7 +38,21 @@ function Productos() {
     USAR_API ? [] : productosDemo
   );
 
-  const [busqueda, setBusqueda] = useState("");
+  const busqueda = searchParams.get("busqueda") || "";
+
+  function cambiarBusqueda(valor) {
+    setSearchParams((anteriores) => {
+      const parametros = new URLSearchParams(anteriores);
+
+      if (valor) {
+        parametros.set("busqueda", valor);
+      } else {
+        parametros.delete("busqueda");
+      }
+
+      return parametros;
+    }, { replace: true });
+  }
 
   const [categorias, setCategorias] = useState([
     "Todas",
@@ -195,7 +209,7 @@ function Productos() {
           type="search"
           placeholder="¿Qué producto estás buscando?"
           value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
+          onChange={(e) => cambiarBusqueda(e.target.value)}
         />
       </div>
 
