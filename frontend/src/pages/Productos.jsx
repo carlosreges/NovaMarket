@@ -42,6 +42,16 @@ function obtenerOpciones(productos, campo, seleccionado) {
   );
 }
 
+function leerPrecio(valor) {
+  if (valor === null || valor.trim() === "") return "";
+
+  const numero = Number(valor);
+
+  return Number.isFinite(numero) && numero >= 0
+    ? String(numero)
+    : "";
+}
+
 function Productos() {
   const {
     agregarProducto,
@@ -66,8 +76,21 @@ function Productos() {
   const busqueda = searchParams.get("busqueda") || "";
   const marca = normalizarFiltro(searchParams.get("marca"));
   const color = normalizarFiltro(searchParams.get("color"));
+  const precioMin = leerPrecio(searchParams.get("precioMin"));
+  const precioMax = leerPrecio(searchParams.get("precioMax"));
 
-  function cambiarFiltro(campo, valor) {
+  const ordenSolicitado = searchParams.get("orden");
+
+  const orden = ["precio-asc", "precio-desc"].includes(ordenSolicitado)
+    ? ordenSolicitado
+    : "";
+
+  const rangoInvalido =
+    precioMin !== "" &&
+    precioMax !== "" &&
+    Number(precioMin) > Number(precioMax);
+
+  function cambiarFiltro(campo, valor, reemplazarHistorial = false) {
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
 
@@ -78,14 +101,14 @@ function Productos() {
       }
 
       return parametros;
-    });
+    }, { replace: reemplazarHistorial });
   }
 
   function limpiarFiltros() {
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
 
-      ["categoria", "marca", "color", "busqueda"].forEach(
+      ["categoria", "marca", "color", "busqueda", "precioMin", "precioMax", "orden"].forEach(
         campo => parametros.delete(campo)
       );
 
@@ -246,11 +269,31 @@ function Productos() {
     const coincideColor =
       !color || normalizarFiltro(producto.color) === color;
 
+    const precio = Number(producto.precio);
+
+    const coincidePrecio =
+      Number.isFinite(precio) &&
+      (precioMin === "" || precio >= Number(precioMin)) &&
+      (precioMax === "" || precio <= Number(precioMax));
+
     return coincideCategoria &&
       coincideBusqueda &&
       coincideMarca &&
-      coincideColor;
+      coincideColor &&
+      coincidePrecio;
   });
+
+  if (orden === "precio-asc") {
+    productosFiltrados.sort(
+      (a, b) => Number(a.precio) - Number(b.precio)
+    );
+  }
+
+  if (orden === "precio-desc") {
+    productosFiltrados.sort(
+      (a, b) => Number(b.precio) - Number(a.precio)
+    );
+  }
 
   const handleAgregarCarrito = (producto) => {
     agregarProducto(producto);
@@ -330,9 +373,64 @@ function Productos() {
             ))}
           </select>
         </div>
+
+        <div className="filtros">
+          <label htmlFor="precio-min">
+            Precio mínimo ($)
+          </label>
+
+          <input
+            id="precio-min"
+            type="number"
+            min="0"
+            step="any"
+            placeholder="Sin mínimo"
+            value={precioMin}
+            aria-invalid={rangoInvalido}
+            onChange={e =>
+              cambiarFiltro("precioMin", leerPrecio(e.target.value), true)
+            }
+          />
+        </div>
+
+        <div className="filtros">
+          <label htmlFor="precio-max">
+            Precio máximo ($)
+          </label>
+
+          <input
+            id="precio-max"
+            type="number"
+            min="0"
+            step="any"
+            placeholder="Sin máximo"
+            value={precioMax}
+            aria-invalid={rangoInvalido}
+            onChange={e =>
+              cambiarFiltro("precioMax", leerPrecio(e.target.value), true)
+            }
+          />
+        </div>
+
+        <div className="filtros">
+          <label htmlFor="orden-productos">
+            Ordenar por:
+          </label>
+
+          <select
+            id="orden-productos"
+            value={orden}
+            onChange={e => cambiarFiltro("orden", e.target.value)}
+          >
+            <option value="">Predeterminado</option>
+            <option value="precio-asc">Menor precio</option>
+            <option value="precio-desc">Mayor precio</option>
+          </select>
+        </div>
       </div>
 
-      {(categoria !== "Todas" || marca || color || busqueda) && (
+      {(categoria !== "Todas" || marca || color || busqueda ||
+        precioMin !== "" || precioMax !== "" || orden) && (
         <button
           type="button"
           className="limpiar-filtros"
@@ -347,6 +445,10 @@ function Productos() {
       ) : error ? (
         <p role="alert" className="sin-resultados">
           Error: {error}
+        </p>
+      ) : rangoInvalido ? (
+        <p className="sin-resultados" role="alert">
+          El precio mínimo no puede superar al máximo.
         </p>
       ) : productosFiltrados.length === 0 ? (
         <p className="sin-resultados" role="status">

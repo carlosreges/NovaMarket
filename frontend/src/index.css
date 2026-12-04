@@ -1482,3 +1482,24 @@ header nav.navbar-principal {
     outline: 2px solid #2864f0;
     outline-offset: 3px;
 }
+
+
+/* Filtros de precio */
+
+.filtros-avanzados input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd8eb;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #303846;
+    font: inherit;
+    font-size: 16px;
+}
+
+.filtros-avanzados input[type="number"]:focus-visible {
+    outline: 2px solid #2864f0;
+    outline-offset: 2px;
+}
