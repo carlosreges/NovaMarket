@@ -1436,3 +1436,49 @@ header nav.navbar-principal {
         max-width: 100%;
     }
 }
+
+
+/* Filtros avanzados del catálogo */
+
+.filtros-avanzados {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 16px;
+    margin: 24px 0 16px;
+}
+
+.filtros-avanzados .filtros {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    min-width: 0;
+    gap: 8px;
+}
+
+.filtros-avanzados select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+}
+
+.limpiar-filtros {
+    min-height: 44px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    border: 1px solid #2864f0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #2864f0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.limpiar-filtros:hover {
+    background: #eef4ff;
+}
+
+.limpiar-filtros:focus-visible {
+    outline: 2px solid #2864f0;
+    outline-offset: 3px;
+}

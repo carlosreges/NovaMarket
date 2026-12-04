@@ -17,6 +17,31 @@ import { registrarEvento } from "../services/trackingService";
 // API desactivada hasta que Backend esté disponible.
 const USAR_API = import.meta.env.VITE_USAR_API === "true";
 
+function normalizarFiltro(valor) {
+  return String(valor ?? "").trim().toLowerCase();
+}
+
+function obtenerOpciones(productos, campo, seleccionado) {
+  const opciones = new Map();
+
+  for (const producto of productos) {
+    const etiqueta = String(producto[campo] ?? "").trim();
+    const valor = normalizarFiltro(etiqueta);
+
+    if (valor && !opciones.has(valor)) {
+      opciones.set(valor, etiqueta);
+    }
+  }
+
+  if (seleccionado && !opciones.has(seleccionado)) {
+    opciones.set(seleccionado, seleccionado);
+  }
+
+  return [...opciones.entries()].sort(
+    (a, b) => a[1].localeCompare(b[1], "es-AR")
+  );
+}
+
 function Productos() {
   const {
     agregarProducto,
@@ -39,6 +64,34 @@ function Productos() {
   );
 
   const busqueda = searchParams.get("busqueda") || "";
+  const marca = normalizarFiltro(searchParams.get("marca"));
+  const color = normalizarFiltro(searchParams.get("color"));
+
+  function cambiarFiltro(campo, valor) {
+    setSearchParams((anteriores) => {
+      const parametros = new URLSearchParams(anteriores);
+
+      if (valor) {
+        parametros.set(campo, valor);
+      } else {
+        parametros.delete(campo);
+      }
+
+      return parametros;
+    });
+  }
+
+  function limpiarFiltros() {
+    setSearchParams((anteriores) => {
+      const parametros = new URLSearchParams(anteriores);
+
+      ["categoria", "marca", "color", "busqueda"].forEach(
+        campo => parametros.delete(campo)
+      );
+
+      return parametros;
+    });
+  }
 
   function cambiarBusqueda(valor) {
     setSearchParams((anteriores) => {
@@ -174,7 +227,10 @@ function Productos() {
     ...new Set(["Todas", ...categorias, categoria]),
   ];
 
-  // Filtrar por categoría y búsqueda.
+  const marcas = obtenerOpciones(productos, "marca", marca);
+  const colores = obtenerOpciones(productos, "color", color);
+
+  // Combinar búsqueda, categoría, marca y color.
   const productosFiltrados = productos.filter((producto) => {
     const coincideCategoria =
       categoria === "Todas" ||
@@ -184,7 +240,16 @@ function Productos() {
       .toLowerCase()
       .includes(busqueda.trim().toLowerCase());
 
-    return coincideCategoria && coincideBusqueda;
+    const coincideMarca =
+      !marca || normalizarFiltro(producto.marca) === marca;
+
+    const coincideColor =
+      !color || normalizarFiltro(producto.color) === color;
+
+    return coincideCategoria &&
+      coincideBusqueda &&
+      coincideMarca &&
+      coincideColor;
   });
 
   const handleAgregarCarrito = (producto) => {
@@ -213,6 +278,7 @@ function Productos() {
         />
       </div>
 
+      <div className="filtros-avanzados">
       <div className="filtros">
         <label htmlFor="categoria">
           Filtrar por categoría:
@@ -230,6 +296,51 @@ function Productos() {
           ))}
         </select>
       </div>
+
+        <div className="filtros">
+          <label htmlFor="filtro-marca">Marca:</label>
+
+          <select
+            id="filtro-marca"
+            value={marca}
+            onChange={e => cambiarFiltro("marca", e.target.value)}
+          >
+            <option value="">Todas las marcas</option>
+            {marcas.map(([valor, etiqueta]) => (
+              <option key={valor} value={valor}>
+                {etiqueta}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="filtros">
+          <label htmlFor="filtro-color">Color:</label>
+
+          <select
+            id="filtro-color"
+            value={color}
+            onChange={e => cambiarFiltro("color", e.target.value)}
+          >
+            <option value="">Todos los colores</option>
+            {colores.map(([valor, etiqueta]) => (
+              <option key={valor} value={valor}>
+                {etiqueta}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {(categoria !== "Todas" || marca || color || busqueda) && (
+        <button
+          type="button"
+          className="limpiar-filtros"
+          onClick={limpiarFiltros}
+        >
+          Limpiar búsqueda y filtros
+        </button>
+      )}
 
       {cargando ? (
         <p role="status">Cargando productos...</p>
