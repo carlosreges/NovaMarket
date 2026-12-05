@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { actualizarSeoPorRuta } from "../utils/seo";
 import { Outlet, useLocation } from "react-router-dom";
 import { useCart } from "../context/useCart";
 import Navbar from "./Navbar";
@@ -5,6 +7,10 @@ import Footer from "./Footer";
 
 function Layout() {
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    actualizarSeoPorRuta(pathname);
+  }, [pathname]);
 
   const {
     carritoAutenticado,

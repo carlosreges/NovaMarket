@@ -1,3 +1,4 @@
+import { actualizarSeo } from "../utils/seo";
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -90,6 +91,35 @@ function DetalleProducto() {
 
   const cargando = USAR_API && estadoApi.id !== id;
   const error = USAR_API ? estadoApi.error : "";
+
+  // SEO dinámico del producto.
+  useEffect(() => {
+    if (cargando) {
+      actualizarSeo({
+        titulo: "Detalle del producto",
+        descripcion: "Conocé los productos de NovaMarket.",
+        indexar: true,
+      });
+      return;
+    }
+
+    if (error || !producto) {
+      actualizarSeo({
+        titulo: error
+          ? "Error al cargar el producto"
+          : "Producto no encontrado",
+      });
+      return;
+    }
+
+    actualizarSeo({
+      titulo: producto.nombre,
+      descripcion:
+        producto.descripcion ||
+        producto.nombre + " en el catálogo de NovaMarket.",
+      indexar: true,
+    });
+  }, [producto, cargando, error]);
 
   // Tracking: registrar la visualización del producto.
   useEffect(() => {
