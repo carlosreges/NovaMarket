@@ -91,6 +91,26 @@ function Productos() {
     Number(precioMin) > Number(precioMax);
 
   function cambiarFiltro(campo, valor, reemplazarHistorial = false) {
+    const filtroRegistrable =
+      campo === "marca" || campo === "color";
+
+    if (filtroRegistrable) {
+      const valorActual = campo === "marca" ? marca : color;
+
+      if (valor === valorActual) return;
+
+      const valorValido = productos.some(
+        producto => normalizarFiltro(producto[campo]) === valor
+      );
+
+      if (valor && valorValido && !cargando && !error) {
+        registrarEvento("filter_applied", {
+          filter_type: campo,
+          filter_value: valor,
+        });
+      }
+    }
+
     setSearchParams((anteriores) => {
       const parametros = new URLSearchParams(anteriores);
 
@@ -102,6 +122,53 @@ function Productos() {
 
       return parametros;
     }, { replace: reemplazarHistorial });
+  }
+
+
+  const rangoInicioEdicion = useRef(null);
+
+  function iniciarEdicionPrecio() {
+    if (rangoInicioEdicion.current === null) {
+      rangoInicioEdicion.current =
+        precioMin + "|" + precioMax;
+    }
+  }
+
+  function finalizarEdicionPrecio(e) {
+    const siguiente = e.relatedTarget?.id;
+
+    if (
+      siguiente === "precio-min" ||
+      siguiente === "precio-max"
+    ) return;
+
+    const anterior = rangoInicioEdicion.current;
+    rangoInicioEdicion.current = null;
+
+    const actual = precioMin + "|" + precioMax;
+
+    if (
+      anterior === null ||
+      anterior === actual ||
+      rangoInvalido ||
+      cargando ||
+      error ||
+      (precioMin === "" && precioMax === "")
+    ) return;
+
+    registrarEvento("filter_applied", {
+      filter_type: "precio",
+      filter_value:
+        (precioMin || "sin-minimo") + " - " +
+        (precioMax || "sin-maximo"),
+      ...(precioMin !== "" && {
+        price_min: Number(precioMin),
+      }),
+      ...(precioMax !== "" && {
+        price_max: Number(precioMax),
+      }),
+      currency: "ARS",
+    });
   }
 
   function limpiarFiltros() {
@@ -387,6 +454,11 @@ function Productos() {
             placeholder="Sin mínimo"
             value={precioMin}
             aria-invalid={rangoInvalido}
+            onFocus={iniciarEdicionPrecio}
+            onBlur={finalizarEdicionPrecio}
+            onKeyDown={e => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
             onChange={e =>
               cambiarFiltro("precioMin", leerPrecio(e.target.value), true)
             }
@@ -406,6 +478,11 @@ function Productos() {
             placeholder="Sin máximo"
             value={precioMax}
             aria-invalid={rangoInvalido}
+            onFocus={iniciarEdicionPrecio}
+            onBlur={finalizarEdicionPrecio}
+            onKeyDown={e => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
             onChange={e =>
               cambiarFiltro("precioMax", leerPrecio(e.target.value), true)
             }
